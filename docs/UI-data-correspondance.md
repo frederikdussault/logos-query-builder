@@ -36,7 +36,6 @@ Facet Item: facetBrowser.orderedFacetGroups[el].facets[]
 * Limit per page: searchControls.limitOptions[]
   * size
 
-
 ## Product Filters
 
 Data: productsViewModel.products[]
@@ -58,4 +57,3 @@ Maybe...:
 * authors: productsViewModel.products[prod].authors
 * publicationStatuses: productsViewModel.products[prod].publicationStatuses[] - "Live", "PrePub", "GatheringInterest" - TBD
 * isDiscounted
-

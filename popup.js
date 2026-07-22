@@ -87,19 +87,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const data = await response.json();
                 ajaxResponseRaw = JSON.stringify(data, null, 2);
 
-                // Extraction selon la structure officielle data.facetBrowser.orderedFacetGroups
+                // Extraction basée sur la structure officielle data.facetBrowser.orderedFacetGroups
                 const facetGroups = data?.facetBrowser?.orderedFacetGroups || [];
 
                 facetGroups.forEach(group => {
                     const catName = group.groupDisplayName || 'Général';
+                    const groupToken = group.groupToken || '';
                     const facetsList = group.facets || [];
 
                     facetsList.forEach(item => {
                         if (item.id && item.displayName) {
+                            // Si un groupToken existe, créer la clé composée attendue par Logos (ex: religiousgroup-mennonite_Christian Group)
+                            const fullFilterId = groupToken ? `${item.id}_${groupToken}` : String(item.id);
+
                             ajaxFilters.push({
-                                id: String(item.id),
+                                id: fullFilterId,
+                                rawId: String(item.id),
                                 label: item.displayName,
                                 category: catName,
+                                groupToken: groupToken,
                                 isSelected: Boolean(item.isSelected)
                             });
                         }
@@ -119,7 +125,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         const filterId = item.value || item.getAttribute('data-filter');
                         const label = item.labels?.[0]?.innerText?.trim() || item.innerText?.trim();
                         if (filterId && label) {
-                            ajaxFilters.push({ id: filterId, label: label, category: catName, isSelected: false });
+                            ajaxFilters.push({ id: filterId, rawId: filterId, label: label, category: catName, groupToken: '', isSelected: false });
                         }
                     });
                 });
@@ -139,7 +145,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const ajaxResultEl = document.getElementById('ajaxResult');
     if (ajaxResultEl) ajaxResultEl.innerText = ajaxResponseRaw;
 
-    // 6. Mise à jour du registre de filtres et affichage IHM structuré par catégorie
+    // 6. Mise à jour du registre de filtres et affichage IHM structuré
     const knownFilters = storageData.knownFilters || {};
     const activeAjaxIds = new Set(ajaxFilters.map(f => f.id));
 
@@ -148,13 +154,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         knownFilters[f.id] = {
             label: f.label,
             category: f.category || 'Général',
+            groupToken: f.groupToken || '',
             last_seen: new Date().toISOString()
         };
     });
 
-    const rawUrlFilters = searchParams.get('filters')
-        ? searchParams.get('filters').split(/[\s+]+/)
-        : [];
+    // Découpage des filtres dans l'URL (gestion des espaces encodés ou +)
+    const rawUrlParam = searchParams.get('filters') || '';
+    const rawUrlFilters = rawUrlParam ? rawUrlParam.split(/\s+/) : [];
 
     const activeFiltersContainer = document.getElementById('activeFiltersList');
     const historyFiltersContainer = document.getElementById('historyFiltersList');
@@ -163,13 +170,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let historyCount = 0;
 
-    // Organiser les filtres connus par catégorie : { "Sujet": [id1, id2], "Type de ressource": [id3, id4] }
+    // Organiser les filtres connus par catégorie
     const categoriesActiveMap = {};
     const categoriesHistoryMap = {};
 
     Object.keys(knownFilters).forEach(filterId => {
         const isPresentInAjax = activeAjaxIds.has(filterId);
         const ajaxItem = ajaxFilters.find(f => f.id === filterId);
+
+        // Vérification de sélection (URL ou isSelected AJAX)
         const isChecked = rawUrlFilters.includes(filterId) || (ajaxItem && ajaxItem.isSelected);
 
         const filterObj = {
@@ -189,33 +198,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // Fonction utilitaire pour rendre les groupes de filtres sous forme d'accordéons (<details>)
+    // Rendu sous forme d'accordéons HTML5 (<details> / <summary>)
     function renderGroupedFilters(container, categoryMap) {
         Object.keys(categoryMap).forEach(categoryName => {
             const filters = categoryMap[categoryName];
-
-            // Vérifier si au moins un filtre de la catégorie est coché
             const hasCheckedItems = filters.some(f => f.isChecked);
 
-            // Création du composant accordéon HTML5 native
             const details = document.createElement('details');
             details.className = 'filter-category-accordion';
-
-            // Déplier automatiquement si la catégorie contient des éléments cochés
             if (hasCheckedItems) {
                 details.open = true;
             }
 
-            // Entête cliquable de l'accordéon
             const summary = document.createElement('summary');
             summary.className = 'filter-category-summary';
             summary.innerHTML = `
-      <strong>${categoryName}</strong> 
-      <span class="category-badge">${filters.length}</span>
-    `;
+        <strong>${categoryName}</strong> 
+        <span class="category-badge">${filters.length}</span>
+      `;
             details.appendChild(summary);
 
-            // Conteneur des filtres de la catégorie
             const itemsList = document.createElement('div');
             itemsList.className = 'filter-category-items';
 
@@ -223,9 +225,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const item = document.createElement('div');
                 item.className = 'filter-item';
                 item.innerHTML = `
-        <input type="checkbox" value="${filter.id}" ${filter.isChecked ? 'checked' : ''} class="filter-checkbox">
-        <label>${filter.label}</label>
-      `;
+          <input type="checkbox" value="${filter.id}" ${filter.isChecked ? 'checked' : ''} class="filter-checkbox">
+          <label>${filter.label}</label>
+        `;
                 itemsList.appendChild(item);
             });
 
@@ -234,7 +236,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Rendu dans l'interface
     if (activeFiltersContainer) renderGroupedFilters(activeFiltersContainer, categoriesActiveMap);
     if (historyFiltersContainer) renderGroupedFilters(historyFiltersContainer, categoriesHistoryMap);
 
@@ -286,7 +287,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         return newUrl.toString();
     }
 
-    // Écouteurs de modification sur l'ensemble du formulaire
     document.querySelectorAll('input, select').forEach(el => {
         el.addEventListener('change', () => buildUrl());
         el.addEventListener('input', () => buildUrl());
