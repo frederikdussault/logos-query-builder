@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 {
     "manifest_version": 3,
     "name": "Logos Query Builder",
@@ -21,28 +20,4 @@
             "128": "icon.png"
         }
     }
-=======
-{
-    "manifest_version": 3,
-    "name": "Logos Query Builder",
-    "version": "1.0.0",
-    "description": "Editeur d'URL et de recherche avancé pour Logos.com avec masquage visuel des filtres.",
-    "permissions": [
-        "activeTab",
-        "scripting",
-        "storage"
-    ],
-    "host_permissions": [
-        "https://*.logos.com/*",
-        "https://logos.com/*"
-    ],
-    "action": {
-        "default_popup": "popup.html",
-        "default_icon": {
-            "16": "icon.png",
-            "48": "icon.png",
-            "128": "icon.png"
-        }
-    }
->>>>>>> 972fa0e25bdc651acd4d198826a0dc9a59d84eae
 }
