@@ -234,6 +234,26 @@ const UIManager = {
         });
     },
 
+    updateBadgeState(accordionElement) {
+        if (!accordionElement) return;
+
+        // Compte toutes les checkboxes cochées dans cet accordéon
+        const checkedCount = accordionElement.querySelectorAll('input[type="checkbox"]:checked').length;
+        const badge = accordionElement.querySelector('.category-badge');
+
+        if (badge) {
+            badge.textContent = checkedCount;
+
+            if (checkedCount > 0) {
+                badge.classList.add('has-active');
+                accordionElement.classList.add('has-active');
+            } else {
+                badge.classList.remove('has-active');
+                accordionElement.classList.remove('has-active');
+            }
+        }
+    },
+
     showInvalidPageError() {
         const tabSearch = document.getElementById('tab-search');
         if (tabSearch) {
