@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -96,4 +97,104 @@
     <script src="popup.js"></script>
 </body>
 
+=======
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Logos Query Builder</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <div class="header">
+        <h2>🔍 Logos Query Builder</h2>
+        <!-- Bouton pour ouvrir la recherche sur le dernier domaine enregistré -->
+        <button id="openLastSiteBtn" class="btn-domain">🌐 Ouvrir le dernier site visité (<span
+                id="lastDomainLabel">...</span>)</button>
+    </div>
+
+    <!-- Onglets -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-search">Recherche & Tri</button>
+        <button class="tab-btn" data-tab="tab-filters">Filtres</button>
+        <button class="tab-btn" data-tab="tab-advanced">Avancé</button>
+    </div>
+
+    <!-- Contenu des Onglets -->
+    <div class="tab-content active" id="tab-search">
+        <div class="field-group">
+            <label for="queryInput">Recherche (query) :</label>
+            <input type="text" id="queryInput" placeholder="ex: price=0.00 ou grace">
+        </div>
+
+        <div class="field-group">
+            <label for="sortBySelect">Trier par (sortBy) :</label>
+            <select id="sortBySelect">
+                <option value="Relevance">Relevance</option>
+                <option value="Newest">Newest</option>
+                <option value="Oldest">Oldest</option>
+                <option value="Bestselling">Bestselling</option>
+                <option value="PriceLow">Price (Low to High)</option>
+                <option value="PriceHigh">Price (High to Low)</option>
+                <option value="Savings">Savings</option>
+            </select>
+        </div>
+
+        <div class="field-group inline">
+            <label for="limitSelect">Résultats / page :</label>
+            <select id="limitSelect">
+                <option value="15">15</option>
+                <option value="30">30</option>
+                <option value="60">60</option>
+                <option value="120">120</option>
+            </select>
+        </div>
+
+        <div class="field-group inline">
+            <label for="ownershipSelect">Possession :</label>
+            <select id="ownershipSelect">
+                <option value="unowned">Unowned</option>
+                <option value="owned">Owned</option>
+                <option value="all">All</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="tab-content" id="tab-filters">
+        <h3>Filtres vus sur la page active</h3>
+        <div id="activeFiltersList" class="filters-container">
+            <em>Analyse du DOM en cours...</em>
+        </div>
+
+        <!-- Accordéon Soft Delete / Filtres Hors-Page -->
+        <details class="history-accordion">
+            <summary>Filtres hors-page / Historiques (<span id="historyCount">0</span>)</summary>
+            <div id="historyFiltersList" class="filters-container">
+                <em>Aucun filtre historique.</em>
+            </div>
+            <button id="purgeHistoryBtn" class="btn-danger-small">🗑️ Purger l'historique masqué</button>
+        </details>
+    </div>
+
+    <div class="tab-content" id="tab-advanced">
+        <p><strong>Paramètres d'affiliation préservés :</strong></p>
+        <div id="trackingInfo" class="code-block">--</div>
+    </div>
+
+    <!-- Aperçu URL & Actions -->
+    <div class="footer">
+        <label>Aperçu de l'URL :</label>
+        <textarea id="urlPreview" readonly></textarea>
+        <div class="action-buttons">
+            <button id="copyUrlBtn" class="btn-secondary">📋 Copier l'URL</button>
+            <button id="applyUrlBtn" class="btn-primary">🚀 Lancer la recherche</button>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+>>>>>>> 972fa0e25bdc651acd4d198826a0dc9a59d84eae
 </html>
