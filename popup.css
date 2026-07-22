@@ -134,6 +134,16 @@ textarea#urlPreview {
     font-family: monospace;
 }
 
+#ajaxUrl {
+    word-break: break-all;
+    margin-bottom: 10px;
+}
+
+#ajaxResult {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
 .action-buttons {
     display: flex;
     gap: 8px;
