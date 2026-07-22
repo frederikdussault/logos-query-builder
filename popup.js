@@ -11,6 +11,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         domainLabelEl.innerText = lastDomain;
     }
 
+    // Si on est sur un site Logos validé, enregistrer le domaine et la culture courante
+    // ex: fr.logos.com, es.logos.com, www.logos.com
     if (tab && tab.url && tab.url.includes('logos.com')) {
         const activeUrlObj = new URL(tab.url);
         lastDomain = activeUrlObj.hostname;
@@ -18,12 +20,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (cultureParam) {
             lastCulture = cultureParam;
         }
+
+        // Enregistrer localement
         await chrome.storage.local.set({ lastVisitedDomain: lastDomain, lastVisitedCulture: lastCulture });
         if (domainLabelEl) {
             domainLabelEl.innerText = lastDomain;
         }
     }
 
+    // Action du bouton "Ouvrir le dernier site visité"
     const openLastSiteBtn = document.getElementById('openLastSiteBtn');
     if (openLastSiteBtn) {
         openLastSiteBtn.addEventListener('click', () => {
@@ -41,6 +46,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // 2. Validation de la page courante
+
+    // Si on est sur un site Logos validé, enregistrer le domaine et la culture courante
     if (!tab || !tab.url || !tab.url.includes('logos.com/search')) {
         const tabSearch = document.getElementById('tab-search');
         if (tabSearch) {
