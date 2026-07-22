@@ -309,16 +309,26 @@ textarea:focus {
     margin: 0;
 }
 
-/* BLOC CODE - AVANCÉ */
+/* BLOC CODE - DÉBOGAGE & AVANCÉ */
 .code-block {
-    background: #F8FAFC;
+    background-color: #F8FAFC;
     color: #0F172A;
     border: 1px solid var(--border-subtle);
-    padding: 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 10px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 11px;
+    line-height: 1.4;
     border-radius: var(--radius);
     word-break: break-all;
+    white-space: pre-wrap;
+    /* Conserve la mise en page du JSON si indenté */
+}
+
+/* Ajustement pour le bloc préformaté (Réponse AJAX) */
+pre.code-block {
+    max-height: 160px;
+    overflow-y: auto;
+    margin: 0;
 }
 
 /* --- 3. FOOTER --- */
