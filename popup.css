@@ -1,8 +1,8 @@
 /* --- VARIABLES ET THÈME LOGOS --- */
 :root {
-    --logos-brand: #1e6afe;
+    --logos-brand: #005ec3;
     /* Bleu vif Logos */
-    --logos-brand-hover: #1455d9;
+    --logos-brand-hover: #1147b3;
     /* Bleu survol */
     --logos-accent: #1e6afe;
     /* Bleu d'action/focus */
@@ -257,6 +257,37 @@ textarea:focus {
     transform: rotate(45deg);
 }
 
+.filter-search-box {
+    position: relative;
+    margin-bottom: 12px;
+}
+
+.filter-search-box input {
+    width: 100%;
+    padding: 8px 30px 8px 10px;
+    border: 1px solid var(--border-subtle, #ccc);
+    border-radius: 4px;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.filter-search-box .btn-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: #888;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.filter-search-box .btn-clear:hover {
+    color: #333;
+}
+
 /* BADGES D'ÉTAT DES FILTRES */
 .category-badge {
     background: #E2E8F0;
@@ -329,6 +360,32 @@ pre.code-block {
     max-height: 160px;
     overflow-y: auto;
     margin: 0;
+}
+
+/* --- Settings Tab --- */
+
+.settings-card {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border-subtle, #e2e8f0);
+    border-radius: var(--radius, 6px);
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.settings-card h4 {
+    margin: 0 0 4px 0;
+    font-size: 13px;
+}
+
+.settings-card .text-muted {
+    font-size: 11px;
+    color: var(--text-muted, #64748b);
+    margin-bottom: 8px;
+}
+
+.danger-zone {
+    border-color: #fca5a5;
+    background: #fef2f2;
 }
 
 /* --- 3. FOOTER --- */
