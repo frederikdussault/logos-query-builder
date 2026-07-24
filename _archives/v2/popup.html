@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Logos Query Builder</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- HEADER (FIXE) -->
+        <header class="header">
+            <div class="header-title">
+                <h2>🔍 Logos Query Builder</h2>
+            </div>
+            <button id="openLastSiteBtn" class="btn-domain">
+                🌐 Ouvrir le dernier site (<span id="lastDomainLabel">...</span>)
+            </button>
+
+            <!-- ONGLETS -->
+            <nav class="tabs">
+                <button class="tab-btn active" data-tab="tab-search">Recherche & Tri</button>
+                <button class="tab-btn" data-tab="tab-filters">Filtres</button>
+                <button class="tab-btn" data-tab="tab-advanced">Avancé</button>
+            </nav>
+        </header>
+
+        <!-- ZONE DE CONTENU (DÉFILANTE) -->
+        <main class="tab-content-container">
+
+            <!-- Onglet 1 : Recherche & Tri -->
+            <section class="tab-content active" id="tab-search">
+                <div class="field-group highlight">
+                    <label for="queryInput">Recherche (query) :</label>
+                    <input type="text" id="queryInput" placeholder="ex: price=0.00 ou grace">
+                </div>
+
+                <div class="field-group">
+                    <label for="sortBySelect">Trier par (sortBy) :</label>
+                    <select id="sortBySelect">
+                        <option value="Relevance">Relevance</option>
+                        <option value="Newest">Newest</option>
+                        <option value="Oldest">Oldest</option>
+                        <option value="Bestselling">Bestselling</option>
+                        <option value="PriceLow">Price (Low to High)</option>
+                        <option value="PriceHigh">Price (High to Low)</option>
+                        <option value="Savings">Savings</option>
+                    </select>
+                </div>
+
+                <!-- GRILLE À 2 COLONNES -->
+                <div class="field-grid-2">
+                    <div class="field-group">
+                        <label for="limitSelect">Résultats / page :</label>
+                        <select id="limitSelect">
+                            <option value="15">15</option>
+                            <option value="30">30</option>
+                            <option value="60">60</option>
+                            <option value="120">120</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="ownershipSelect">Possession :</label>
+                        <select id="ownershipSelect">
+                            <option value="unowned">Unowned</option>
+                            <option value="owned">Owned</option>
+                            <option value="all">All</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Onglet 2 : Filtres -->
+            <section class="tab-content" id="tab-filters">
+                <h3 class="section-title">Filtres vus sur la page active</h3>
+                <div id="activeFiltersList" class="filters-container">
+                    <em>Analyse du DOM en cours...</em>
+                </div>
+
+                <details class="history-accordion">
+                    <summary>Filtres hors-page / Historiques (<span id="historyCount">0</span>)</summary>
+                    <div id="historyFiltersList" class="filters-container">
+                        <em>Aucun filtre historique.</em>
+                    </div>
+                    <button id="purgeHistoryBtn" class="btn-danger-small">🗑️ Purger l'historique masqué</button>
+                </details>
+            </section>
+
+            <!-- Onglet 3 : Avancé -->
+            <section class="tab-content" id="tab-advanced">
+                <h3 class="section-title">Données de la requête AJAX</h3>
+                <label><strong>URL AJAX :</strong></label>
+                <div id="ajaxUrl" class="code-block" style="word-break: break-all; margin-bottom: 10px;"><em>Appel AJAX
+                        en cours...</em></div>
+
+                <label><strong>Réponse AJAX :</strong></label>
+                <pre id="ajaxResult" class="code-block"
+                    style="max-height: 180px; overflow-y: auto;"><em>En attente des données...</em></pre>
+
+                <h3 class="section-title" style="margin-top: 12px;">Paramètres d'affiliation préservés :</h3>
+                <div id="trackingInfo" class="code-block">--</div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER (FIXE) -->
+        <footer class="footer">
+            <label for="urlPreview">Aperçu de l'URL finale :</label>
+            <textarea id="urlPreview" readonly placeholder="Génération de l'URL..."></textarea>
+            <div class="action-buttons">
+                <button id="copyUrlBtn" class="btn-secondary">📋 Copier l'URL</button>
+                <button id="applyUrlBtn" class="btn-primary">🚀 Appliquer et Naviguer</button>
+            </div>
+        </footer>
+
+    </div>
+    <script src="popup.js"></script>
+</body>
+
+</html>
