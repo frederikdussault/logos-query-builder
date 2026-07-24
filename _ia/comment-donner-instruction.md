@@ -2,6 +2,25 @@
 
 ---
 
+## TL;DR
+
+🔑 Aide-mémoire des préfixes d'intentionVous pouvez utiliser des mini-mots-clés en début de message :
+
+* [CODE] $\rightarrow$ « [CODE] Refactorise UIManager.renderFilters avec DocumentFragment. »
+* [REVIEW] $\rightarrow$ « [REVIEW] Vérifie la présence de styles in-line dans popup.html. »
+* [DOC] $\rightarrow$ « [DOC] Rédige la section Installation du README. »
+* [FMT] $\rightarrow$ « [FMT] Bloc de code / Tableau / Liste à puces. »
+
+Pour des échanges ultra-succincts et efficaces, adoptez la méthode [Verbe d'action] + [Périmètre] + [Format]. L'utilisation de mots-clés directeurs et de préfixes d'intention vous permettra d'éliminer toutes les phrases de transition.
+
+💡 Le modèle "Prompt Succinct"Au lieu de faire des phrases complètes, utilisez une structure en 3 points :
+
+```
+Requête = [Action] + [Périmètre/Objet] + [Contrainte/Format]
+```
+
+---
+
 ## 📌 Échange 1 : Problème d'importation / exportation
 
 **Utilisateur :**
@@ -161,3 +180,4 @@
 * **Méthode proposée :** Formule **`[Action] + [Périmètre] + [Format]`**.
 * **Préfixes conseillés :** `[CODE]`, `[REVIEW]`, `[DOC]`, `[FMT]`.
 * **Exemples de transformation "Avant / Après"** fournis pour gagner en rapidité et concision.
+
