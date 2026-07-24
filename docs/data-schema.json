@@ -1,0 +1,104 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "LogosSearchApiResponse",
+    "created": "2024-06-23T00:00:00Z",
+    "type": "object",
+    "required": [
+        "currentParameters",
+        "facetBrowser"
+    ],
+    "properties": {
+        "currentParameters": {
+            "type": "object",
+            "required": [
+                "sortBy",
+                "limit",
+                "page",
+                "ownership",
+                "geographicAvailability",
+                "viewMode"
+            ],
+            "properties": {
+                "sortBy": {
+                    "type": "string"
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "ownership": {
+                    "type": "string"
+                },
+                "geographicAvailability": {
+                    "type": "string"
+                },
+                "viewMode": {
+                    "type": "string"
+                }
+            }
+        },
+        "facetBrowser": {
+            "type": "object",
+            "required": [
+                "orderedFacetGroups"
+            ],
+            "properties": {
+                "orderedFacetGroups": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/FacetGroup"
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "FacetGroup": {
+            "type": "object",
+            "required": [
+                "groupDisplayName",
+                "groupToken",
+                "facets",
+                "isMutuallyExclusiveFacetGroup"
+            ],
+            "properties": {
+                "groupDisplayName": {
+                    "type": "string"
+                },
+                "groupToken": {
+                    "type": "string"
+                },
+                "isMutuallyExclusiveFacetGroup": {
+                    "type": "boolean"
+                },
+                "facets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Facet"
+                    }
+                }
+            }
+        },
+        "Facet": {
+            "type": "object",
+            "required": [
+                "displayName",
+                "id",
+                "isSelected"
+            ],
+            "properties": {
+                "displayName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isSelected": {
+                    "type": "boolean"
+                }
+            }
+        }
+    }
+}
