@@ -1,21 +1,56 @@
 /**
  * ============================================================================
- * 1. STORAGE SERVICE : Gestion de la persistance (chrome.storage.local)
+ * 1. STORAGE SERVICE: Persistence management (chrome.storage.local)
  * ============================================================================
  */
+/**
+ * MODULE DECLARATION: StorageService
+ * Role: Encapsulates all direct interactions with Chrome local storage API.
+ * Used by: AppController.#setupDomainInfo(), AppController.#loadAndRenderFilters(), AppController.#bindEvents()
+ */
 const StorageService = {
+    /**
+     * DECLARATION: get
+     * Reads data from chrome.storage.local.
+     * @param {Array<string>|string|Object} keys - Keys to retrieve
+     * @returns {Promise<Object>} Retrieved key-value pairs
+     * USED IN: StorageService.removeHistoryFilter(), StorageService.exportAllData(), AppController.#setupDomainInfo(), AppController.#loadAndRenderFilters()
+     */
     async get(keys) {
         return await chrome.storage.local.get(keys);
     },
 
+    /**
+     * DECLARATION: set
+     * Writes data to chrome.storage.local.
+     * @param {Object} data - Key-value pairs to store
+     * @returns {Promise<void>}
+     * USED IN: StorageService.saveLastVisited(), StorageService.updateKnownFilters(), StorageService.removeHistoryFilter(), StorageService.clearSection(), StorageService.savePreset(), StorageService.deletePreset(), StorageService.importAllData()
+     */
     async set(data) {
         return await chrome.storage.local.set(data);
     },
 
+    /**
+     * DECLARATION: saveLastVisited
+     * Stores the last visited Logos domain and culture settings.
+     * @param {string} domain - Hostname of the visited site
+     * @param {string} culture - Culture query parameter value
+     * @returns {Promise<void>}
+     * USED IN: AppController.#setupDomainInfo()
+     */
     async saveLastVisited(domain, culture) {
         await this.set({ lastVisitedDomain: domain, lastVisitedCulture: culture });
     },
 
+    /**
+     * DECLARATION: updateKnownFilters
+     * Merges newly discovered AJAX filters into the local known filters storage.
+     * @param {Array<Object>} ajaxFilters - Filter list retrieved via fetch
+     * @param {Object} knownFilters - Currently stored known filters
+     * @returns {Promise<Object>} Updated known filters map
+     * USED IN: AppController.#loadAndRenderFilters()
+     */
     async updateKnownFilters(ajaxFilters, knownFilters) {
         ajaxFilters.forEach(f => {
             knownFilters[f.id] = {
@@ -30,7 +65,11 @@ const StorageService = {
     },
 
     /**
-     * Supprime un filtre individuel de l'historique hors-page
+     * DECLARATION: removeHistoryFilter
+     * Removes an individual off-page filter entry from local storage history.
+     * @param {string} filterId - ID of the filter to remove
+     * @returns {Promise<Object>} Updated known filters object
+     * USED IN: AppController.#bindEvents()
      */
     async removeHistoryFilter(filterId) {
         const data = await this.get(['knownFilters']);
@@ -44,8 +83,11 @@ const StorageService = {
     },
 
     /**
-     * Nettoie une section spécifique du stockage local
-     * @param {'historyFilters' | 'presets'} sectionKey 
+     * DECLARATION: clearSection
+     * Clears a specific section of local storage (history filters or presets).
+     * @param {'historyFilters' | 'presets'} sectionKey - Storage section to clear
+     * @returns {Promise<void>}
+     * USED IN: AppController.#bindEvents()
      */
     async clearSection(sectionKey) {
         if (sectionKey === 'historyFilters') {
@@ -55,22 +97,39 @@ const StorageService = {
         }
     },
 
-    // Gestion des presets
+    /**
+     * DECLARATION: getPresets
+     * Fetches all saved search presets from storage.
+     * @returns {Promise<Object>} Map of named search presets
+     * USED IN: StorageService.savePreset(), StorageService.deletePreset(), AppController.#loadAndRenderFilters(), AppController.#bindEvents()
+     */
     async getPresets() {
         const data = await this.get(['presets']);
         return data.presets || {};
     },
 
     /**
-     * Sauvegarde un état complet de recherche sous forme de préset
+     * DECLARATION: savePreset
+     * Saves a full search form state under a given preset name.
+     * @param {string} name - Unique preset identifier
+     * @param {Object} presetData - Form state object containing query, parameters, and filters
+     * @returns {Promise<Object>} Updated presets map
+     * USED IN: AppController.#bindEvents()
      */
     async savePreset(name, presetData) {
         const presets = await this.getPresets();
-        presets[name] = presetData;  // Contient { query, sortBy, limit, ownership, filterIds }
+        presets[name] = presetData;
         await this.set({ presets });
         return presets;
     },
 
+    /**
+     * DECLARATION: deletePreset
+     * Deletes a search preset by name.
+     * @param {string} name - Name of the preset to delete
+     * @returns {Promise<Object>} Updated presets map
+     * USED IN: AppController.#bindEvents()
+     */
     async deletePreset(name) {
         const presets = await this.getPresets();
         delete presets[name];
@@ -79,35 +138,75 @@ const StorageService = {
     },
 
     /**
-     * Réinitialisation complète (Reset Usine)
+     * DECLARATION: clearAll
+     * Factory reset: Clears all chrome.storage.local content.
+     * @returns {Promise<void>}
+     * USED IN: AppController.#bindEvents()
      */
     async clearAll() {
         await chrome.storage.local.clear();
+    },
+
+    /**
+     * DECLARATION: exportAllData
+     * Exports all stored extension data to a downloadable JSON payload.
+     * @returns {Promise<Object>} Entire storage contents
+     * USED IN: AppController.#bindEvents()
+     */
+    async exportAllData() {
+        return await this.get(null);
+    },
+
+    /**
+     * DECLARATION: importAllData
+     * Overwrites local storage with imported JSON dataset.
+     * @param {Object} importedData - Parsed JSON data to restore
+     * @returns {Promise<void>}
+     * USED IN: AppController.#bindEvents()
+     */
+    async importAllData(importedData) {
+        if (importedData && typeof importedData === 'object') {
+            await chrome.storage.local.clear();
+            await this.set(importedData);
+        }
     }
 };
 
 /**
  * ============================================================================
- * 2. URL BUILDER : Moteur de génération et parsing d'URL Logos
+ * 2. URL BUILDER: Logos URL parsing and generation engine
  * ============================================================================
+ */
+/**
+ * MODULE DECLARATION: UrlBuilder
+ * Role: Pure URL parsing and formatting logic completely decoupled from DOM access.
+ * Used by: AppController.#loadAndRenderFilters(), AppController.#bindEvents()
  */
 const UrlBuilder = {
     /**
-     * Parse les filtres depuis le paramètre 'filters' de l'URL Logos.
-     * Exemple : "resourcetype-commentaries_Resource Type+topic-theology_Topic"
-     * Renvoie un tableau des IDs exacts (ex: ["resourcetype-commentaries_Resource Type", ...])
+     * DECLARATION: parseUrlFilters
+     * Parses active filter IDs from the 'filters' query parameter in a Logos URL.
+     * @param {URLSearchParams} searchParams - Current URL search parameters
+     * @returns {Array<string>} Array of parsed filter IDs
+     * USED IN: AppController.#loadAndRenderFilters()
      */
     parseUrlFilters(searchParams) {
         const rawUrlParam = searchParams.get('filters') || '';
         if (!rawUrlParam) return [];
 
-        // Séparation par le '+' ou espaces
         return rawUrlParam
             .split(/\+|\s+/)
             .map(item => decodeURIComponent(item).trim())
             .filter(Boolean);
     },
 
+    /**
+     * DECLARATION: extractTrackingData
+     * Extracts marketing and tracking parameters to preserve them across URL updates.
+     * @param {URLSearchParams} searchParams - Current URL search parameters
+     * @returns {Object} Extracted tracking key-value pairs
+     * USED IN: AppController.init()
+     */
     extractTrackingData(searchParams) {
         const trackingKeys = ['irclickid', 'sharedid', 'irpid', 'irgwc', 'afsrc', 'utm_medium', 'utm_source', 'utm_auth_action'];
         const trackingData = {};
@@ -116,27 +215,29 @@ const UrlBuilder = {
     },
 
     /**
-     * Construit l'URL finale avec les paramètres généraux et les filtres reliés par '+'
+     * DECLARATION: buildNewUrl
+     * Constructs a formatted Logos search URL based on explicit state input.
+     * @param {string} baseUrl - Base active tab URL
+     * @param {URLSearchParams} searchParams - Initial search parameters
+     * @param {Object} trackingData - Preserved tracking parameters
+     * @param {Object} formState - User inputs extracted from UI { query, sortBy, limit, ownership, selectedFilters }
+     * @returns {string} Fully constructed destination URL
+     * USED IN: AppController.#bindEvents()
      */
-    buildNewUrl(baseUrl, searchParams, trackingData) {
+    buildNewUrl(baseUrl, searchParams, trackingData, formState = {}) {
         const newUrl = new URL(baseUrl);
 
-        // Mots-clés de recherche
-        const queryInput = document.getElementById('queryInput');
-        const q = queryInput ? queryInput.value.trim() : '';
+        // Search keywords
+        const q = formState.query ? formState.query.trim() : '';
         if (q) newUrl.searchParams.set('query', q);
         else newUrl.searchParams.delete('query');
 
-        // Paramètres standards
-        const sortByEl = document.getElementById('sortBySelect');
-        const limitEl = document.getElementById('limitSelect');
-        const ownershipEl = document.getElementById('ownershipSelect');
+        // Standard parameters
+        if (formState.sortBy) newUrl.searchParams.set('sortBy', formState.sortBy);
+        if (formState.limit) newUrl.searchParams.set('limit', formState.limit);
+        if (formState.ownership) newUrl.searchParams.set('ownership', formState.ownership);
 
-        if (sortByEl) newUrl.searchParams.set('sortBy', sortByEl.value);
-        if (limitEl) newUrl.searchParams.set('limit', limitEl.value);
-        if (ownershipEl) newUrl.searchParams.set('ownership', ownershipEl.value);
-
-        // Conservation des états de pagination/vue
+        // Retain view and pagination states
         if (searchParams.has('page')) newUrl.searchParams.set('page', searchParams.get('page'));
         if (searchParams.has('viewMode')) newUrl.searchParams.set('viewMode', searchParams.get('viewMode'));
         if (searchParams.has('geographicAvailability')) newUrl.searchParams.set('geographicAvailability', searchParams.get('geographicAvailability'));
@@ -145,21 +246,21 @@ const UrlBuilder = {
             if (searchParams.has(param)) newUrl.searchParams.set(param, searchParams.get(param));
         });
 
-        // Construction du paramètre multi-filtres relié par '+'
-        const selectedFilters = Array.from(document.querySelectorAll('.filter-checkbox:checked')).map(cb => cb.value);
+        // Multi-filter string construction linked with '+'
+        const selectedFilters = formState.selectedFilters || [];
         if (selectedFilters.length > 0) {
             newUrl.searchParams.set('filters', selectedFilters.join('+'));
         } else {
             newUrl.searchParams.delete('filters');
         }
 
-        // Conservation des données de tracking
+        // Preserve tracking parameters
         Object.keys(trackingData).forEach(k => newUrl.searchParams.set(k, trackingData[k]));
 
-        // Supprimer explicitement les paramètres temporaires
+        // Explicitly remove temporary parameters
         newUrl.searchParams.delete('isAjax');
 
-        // Préserver le '+' brut dans 'filters' (éviter le remplacement automatique par %2B)
+        // Preserve raw '+' in 'filters' parameter
         return newUrl.toString().replace(/filters=([^&]+)/, (match, p1) => {
             return 'filters=' + p1.replace(/%2B/gi, '+');
         });
@@ -168,10 +269,22 @@ const UrlBuilder = {
 
 /**
  * ============================================================================
- * 3. API SERVICE : Communication avec l'API Logos & Fetch
+ * 3. API SERVICE: Communication with Logos API & Fetching
  * ============================================================================
  */
+/**
+ * MODULE DECLARATION: ApiService
+ * Role: Network requests execution and response processing for Logos facets.
+ * Used by: AppController.#loadAndRenderFilters()
+ */
 const ApiService = {
+    /**
+     * DECLARATION: fetchFilters
+     * Sends background Ajax request to fetch current page available facets.
+     * @param {string} tabUrl - Active tab URL
+     * @returns {Promise<Object>} Contains parsed ajaxFilters, used ajaxUrlString, and ajaxResponseRaw
+     * USED IN: AppController.#loadAndRenderFilters()
+     */
     async fetchFilters(tabUrl) {
         const ajaxUrl = new URL(tabUrl);
         ajaxUrl.searchParams.set('isAjax', 'true');
@@ -198,7 +311,6 @@ const ApiService = {
 
                         facetsList.forEach(item => {
                             if (item.id && item.displayName) {
-                                // Id complet au format requis par Logos : facetId_GroupName
                                 const fullFilterId = catName !== 'Général' ? `${item.id}_${catName}` : String(item.id);
 
                                 ajaxFilters.push({
@@ -213,7 +325,7 @@ const ApiService = {
                         });
                     });
                 } else {
-                    // Fallback HTML en cas de réponse non-JSON
+                    // Fallback HTML parsing if response is not JSON
                     const htmlText = await response.text();
                     ajaxResponseRaw = htmlText;
                     const parser = new DOMParser();
@@ -232,11 +344,11 @@ const ApiService = {
                     });
                 }
             } else {
-                ajaxResponseRaw = `Erreur HTTP : ${response.status} ${response.statusText}`;
+                ajaxResponseRaw = `HTTP Error: ${response.status} ${response.statusText}`;
             }
         } catch (err) {
-            console.error("Erreur Fetch Ajax :", err);
-            ajaxResponseRaw = `Erreur de requête : ${err.message}`;
+            console.error("Ajax Fetch Error:", err);
+            ajaxResponseRaw = `Request Error: ${err.message}`;
         }
 
         return { ajaxFilters, ajaxUrlString, ajaxResponseRaw };
@@ -245,10 +357,75 @@ const ApiService = {
 
 /**
  * ============================================================================
- * 4. UI MANAGER : Rendu et manipulation du DOM
+ * 4. FILTER PROCESSOR: Logical processing and filter grouping
  * ============================================================================
  */
+/**
+ * MODULE DECLARATION: FilterProcessor
+ * Role: Domain logic for intersecting, checking, and splitting filters into Active vs History categories.
+ * Used by: AppController.#loadAndRenderFilters()
+ */
+const FilterProcessor = {
+    /**
+     * DECLARATION: groupFilters
+     * Separates stored known filters into active page filters and off-page history filters.
+     * @param {Object} knownFilters - Filter map from storage
+     * @param {Array<Object>} ajaxFilters - Filters returned by current page fetch
+     * @param {Array<string>} rawUrlFilters - Filter IDs parsed from active URL
+     * @returns {Object} { categoriesActiveMap, categoriesHistoryMap, historyCount }
+     * USED IN: AppController.#loadAndRenderFilters()
+     */
+    groupFilters(knownFilters, ajaxFilters, rawUrlFilters) {
+        const activeAjaxIds = new Set(ajaxFilters.map(f => f.id));
+        const categoriesActiveMap = {};
+        const categoriesHistoryMap = {};
+        let historyCount = 0;
+
+        Object.keys(knownFilters).forEach(filterId => {
+            const isPresentInAjax = activeAjaxIds.has(filterId);
+            const ajaxItem = ajaxFilters.find(f => f.id === filterId);
+
+            const isChecked = rawUrlFilters.includes(filterId) ||
+                rawUrlFilters.some(urlF => urlF.startsWith(filterId.split('_')[0])) ||
+                Boolean(ajaxItem && ajaxItem.isSelected);
+
+            const filterObj = {
+                id: filterId,
+                label: knownFilters[filterId].label,
+                category: knownFilters[filterId].category || 'Général',
+                isChecked
+            };
+
+            if (isPresentInAjax || isChecked) {
+                if (!categoriesActiveMap[filterObj.category]) categoriesActiveMap[filterObj.category] = [];
+                categoriesActiveMap[filterObj.category].push(filterObj);
+            } else {
+                if (!categoriesHistoryMap[filterObj.category]) categoriesHistoryMap[filterObj.category] = [];
+                categoriesHistoryMap[filterObj.category].push(filterObj);
+                historyCount++;
+            }
+        });
+
+        return { categoriesActiveMap, categoriesHistoryMap, historyCount };
+    }
+};
+
+/**
+ * ============================================================================
+ * 5. UI MANAGER: DOM rendering and manipulation
+ * ============================================================================
+ */
+/**
+ * MODULE DECLARATION: UIManager
+ * Role: DOM updates, accordion generation, form extraction, and event UI helpers.
+ * Used by: AppController.#setupDomainInfo(), AppController.#loadAndRenderFilters(), AppController.#bindEvents()
+ */
 const UIManager = {
+    /**
+     * DECLARATION: initTabs
+     * Binds tab switching clicks in popup UI.
+     * USED IN: AppController.#loadAndRenderFilters()
+     */
     initTabs() {
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -260,6 +437,12 @@ const UIManager = {
         });
     },
 
+    /**
+     * DECLARATION: fillInputs
+     * Populates form controls from URL search parameters.
+     * @param {URLSearchParams} searchParams - Active URL search parameters
+     * USED IN: AppController.#loadAndRenderFilters()
+     */
     fillInputs(searchParams) {
         const queryEl = document.getElementById('queryInput');
         const sortEl = document.getElementById('sortBySelect');
@@ -272,6 +455,66 @@ const UIManager = {
         if (ownershipEl) ownershipEl.value = searchParams.get('ownership') || 'all';
     },
 
+    /**
+     * DECLARATION: getFormState
+     * Extracts current user input values from DOM form fields.
+     * @returns {Object} { query, sortBy, limit, ownership, selectedFilters }
+     * USED IN: AppController.#bindEvents()
+     */
+    getFormState() {
+        const queryInput = document.getElementById('queryInput');
+        const sortByEl = document.getElementById('sortBySelect');
+        const limitEl = document.getElementById('limitSelect');
+        const ownershipEl = document.getElementById('ownershipSelect');
+
+        const selectedFilters = Array.from(document.querySelectorAll('.filter-checkbox:checked')).map(cb => cb.value);
+
+        return {
+            query: queryInput ? queryInput.value : '',
+            sortBy: sortByEl ? sortByEl.value : 'Relevance',
+            limit: limitEl ? limitEl.value : '30',
+            ownership: ownershipEl ? ownershipEl.value : 'all',
+            selectedFilters
+        };
+    },
+
+    /**
+     * DECLARATION: applyPresetToForm
+     * Applies preset object values to UI form controls and updates accordions.
+     * @param {Object} presetData - Preset properties object
+     * USED IN: AppController.#bindEvents()
+     */
+    applyPresetToForm(presetData) {
+        if (!presetData) return;
+
+        const queryInput = document.getElementById('queryInput');
+        const sortByEl = document.getElementById('sortBySelect');
+        const limitEl = document.getElementById('limitSelect');
+        const ownershipEl = document.getElementById('ownershipSelect');
+
+        if (queryInput && presetData.query !== undefined) queryInput.value = presetData.query;
+        if (sortByEl && presetData.sortBy !== undefined) sortByEl.value = presetData.sortBy;
+        if (limitEl && presetData.limit !== undefined) limitEl.value = presetData.limit;
+        if (ownershipEl && presetData.ownership !== undefined) ownershipEl.value = presetData.ownership;
+
+        const targetFilters = presetData.selectedFilters || [];
+        document.querySelectorAll('.filter-checkbox').forEach(cb => {
+            cb.checked = targetFilters.includes(cb.value);
+        });
+
+        document.querySelectorAll('.filter-category-accordion').forEach(accordion => {
+            this.updateBadgeState(accordion);
+        });
+    },
+
+    /**
+     * DECLARATION: renderDebugInfo
+     * Fills technical debugging tab elements.
+     * @param {string} ajaxUrlString - Fetch target URL
+     * @param {string} ajaxResponseRaw - Raw response payload
+     * @param {Object} trackingData - Preserved parameters
+     * USED IN: AppController.#loadAndRenderFilters()
+     */
     renderDebugInfo(ajaxUrlString, ajaxResponseRaw, trackingData) {
         const ajaxUrlEl = document.getElementById('ajaxUrl');
         if (ajaxUrlEl) ajaxUrlEl.innerText = ajaxUrlString;
@@ -284,7 +527,10 @@ const UIManager = {
     },
 
     /**
-     * Maintient à jour le badge numérique et les classes CSS d'un accordéon.
+     * DECLARATION: updateBadgeState
+     * Recalculates and updates checked items badge for an accordion group.
+     * @param {HTMLElement} accordionElement - Accordion container element
+     * USED IN: UIManager.applyPresetToForm(), UIManager.renderFilterAccordions(), AppController.#bindEvents()
      */
     updateBadgeState(accordionElement) {
         if (!accordionElement) return;
@@ -307,7 +553,25 @@ const UIManager = {
     },
 
     /**
-     * Génère les accordéons de filtres
+     * DECLARATION: decrementHistoryCount
+     * Decrements global history counter badge by 1.
+     * USED IN: AppController.#bindEvents()
+     */
+    decrementHistoryCount() {
+        const historyCountEl = document.getElementById('historyCount');
+        if (historyCountEl) {
+            let current = parseInt(historyCountEl.innerText, 10) || 0;
+            historyCountEl.innerText = Math.max(0, current - 1);
+        }
+    },
+
+    /**
+     * DECLARATION: renderFilterAccordions
+     * Generates HTML details/summary accordions for filter categories.
+     * @param {HTMLElement} container - Target container element
+     * @param {Object} categoryMap - Categorized filter lists
+     * @param {boolean} isHistory - Flag indicating history filter rendering (adds delete button)
+     * USED IN: AppController.#loadAndRenderFilters()
      */
     renderFilterAccordions(container, categoryMap, isHistory = false) {
         if (!container) return;
@@ -351,11 +615,15 @@ const UIManager = {
             details.appendChild(itemsList);
             container.appendChild(details);
 
-            // Mise à jour de l'état du badge
             this.updateBadgeState(details);
         });
     },
 
+    /**
+     * DECLARATION: showInvalidPageError
+     * Displays invalid domain warning in popup interface.
+     * USED IN: AppController.init()
+     */
     showInvalidPageError() {
         const tabSearch = document.getElementById('tab-search');
         if (tabSearch) {
@@ -364,7 +632,22 @@ const UIManager = {
     },
 
     /**
-     * Attache les événements pour la barre de recherche interne des filtres.
+     * DECLARATION: showGlobalError
+     * Displays top-level critical error message.
+     * @param {string} message - Error text
+     * USED IN: AppController.init()
+     */
+    showGlobalError(message) {
+        const container = document.body;
+        if (container) {
+            container.innerHTML = `<div style="padding:20px; color:#c00; text-align:center;">⚠️ ${message}</div>`;
+        }
+    },
+
+    /**
+     * DECLARATION: setupFilterSearch
+     * Attaches dynamic text search listener to filter list input.
+     * USED IN: AppController.#loadAndRenderFilters()
      */
     setupFilterSearch() {
         const searchInput = document.getElementById('filterSearchInput');
@@ -375,12 +658,10 @@ const UIManager = {
         const handleSearch = () => {
             const query = searchInput.value.toLowerCase().trim();
 
-            // Affichage dynamique du bouton de réinitialisation ('×')
             if (clearBtn) {
                 clearBtn.style.display = query.length > 0 ? 'inline-block' : 'none';
             }
 
-            // Application du filtrage visuel sur tous les accordéons
             this.applyFilterSearch(query);
         };
 
@@ -396,10 +677,12 @@ const UIManager = {
     },
 
     /**
-     * Masque ou affiche dynamiquement les filtres et accordéons selon le terme saisi.
+     * DECLARATION: applyFilterSearch
+     * Filters visibility of accordions and filter items based on keyword match.
+     * @param {string} query - Keyword search query
+     * USED IN: UIManager.setupFilterSearch()
      */
     applyFilterSearch(query) {
-        // Cibler tous les accordéons de catégories (actifs et historiques)
         const accordions = document.querySelectorAll('#tab-filters details.filter-category-accordion');
 
         accordions.forEach(accordion => {
@@ -413,7 +696,6 @@ const UIManager = {
                 const labelEl = item.querySelector('label');
                 const labelText = labelEl ? labelEl.textContent.toLowerCase() : '';
 
-                // Match si le mot-clé figure dans le nom du filtre OU de la catégorie
                 const isMatch = labelText.includes(query) || categoryName.includes(query);
 
                 if (isMatch) {
@@ -424,11 +706,10 @@ const UIManager = {
                 }
             });
 
-            // Masquer complètement cet accordéon s'il n'a aucun élément correspondant
             if (visibleItemsCount > 0) {
                 accordion.style.display = '';
                 if (query.length > 0) {
-                    accordion.open = true; // Ouvrir automatiquement si recherche active
+                    accordion.open = true;
                 }
             } else {
                 accordion.style.display = 'none';
@@ -437,7 +718,10 @@ const UIManager = {
     },
 
     /**
-     * Gestion des presets
+     * DECLARATION: renderPresetsList
+     * Populates select dropdown options with saved presets.
+     * @param {Object} presets - Presets object from storage
+     * USED IN: AppController.#loadAndRenderFilters(), AppController.#bindEvents()
      */
     renderPresetsList(presets) {
         const select = document.getElementById('presetSelect');
@@ -452,23 +736,106 @@ const UIManager = {
         });
     },
 
+    /**
+     * DECLARATION: getSelectedPresetName
+     * Returns currently selected preset name from select dropdown.
+     * @returns {string} Selected option value
+     * USED IN: AppController.#bindEvents()
+     */
     getSelectedPresetName() {
         const select = document.getElementById('presetSelect');
         return select ? select.value : '';
+    },
+
+    /**
+     * DECLARATION: triggerDownload
+     * Triggers a browser file download from a string content.
+     * @param {string} content - Text payload
+     * @param {string} fileName - File name for download
+     * USED IN: AppController.#bindEvents()
+     */
+    triggerDownload(content, fileName) {
+        const blob = new Blob([content], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     }
 };
 
 /**
  * ============================================================================
- * 5. MAIN APP : Orchestrateur principal
+ * 6. MAIN APP: Main Orchestrator
  * ============================================================================
  */
-const App = {
+/**
+ * CLASS DECLARATION: AppController
+ * Role: Coordinates overall application life-cycle and event bindings.
+ * Used by: Global script entry point
+ */
+class AppController {
+    /**
+     * DECLARATION: init
+     * Main entrance point triggered when popup DOM content loads.
+     * USED IN: Global DOMContentLoaded listener
+     */
     async init() {
-        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        try {
+            const tab = await this.#getActiveTab();
 
-        // 1. Dernier domaine visité
-        const storageData = await StorageService.get(['knownFilters', 'lastVisitedDomain', 'lastVisitedCulture']);
+            await this.#setupDomainInfo(tab);
+
+            if (!this.#isValidLogosPage(tab)) {
+                UIManager.showInvalidPageError();
+                return;
+            }
+
+            const searchParams = new URL(tab.url).searchParams;
+            const trackingData = UrlBuilder.extractTrackingData(searchParams);
+
+            await this.#loadAndRenderFilters(tab, searchParams, trackingData);
+            this.#bindEvents(tab, searchParams, trackingData);
+
+        } catch (error) {
+            console.error("Critical error during application initialization:", error);
+            UIManager.showGlobalError("Impossible d'initialiser l'extension.");
+        }
+    }
+
+    /**
+     * DECLARATION (PRIVATE): #getActiveTab
+     * Gets current active tab from Chrome extension API.
+     * @returns {Promise<chrome.tabs.Tab>} Active browser tab
+     * USED IN: AppController.init()
+     */
+    async #getActiveTab() {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        return tab;
+    }
+
+    /**
+     * DECLARATION (PRIVATE): #isValidLogosPage
+     * Validates if target tab URL points to a valid Logos search page.
+     * @param {chrome.tabs.Tab} tab - Tab object to inspect
+     * @returns {boolean} True if tab URL matches search path
+     * USED IN: AppController.init()
+     */
+    #isValidLogosPage(tab) {
+        return Boolean(tab && tab.url && tab.url.includes('logos.com/search'));
+    }
+
+    /**
+     * DECLARATION (PRIVATE): #setupDomainInfo
+     * Restores last visited domain state and handles button navigation.
+     * @param {chrome.tabs.Tab} tab - Active browser tab
+     * USED IN: AppController.init()
+     */
+    async #setupDomainInfo(tab) {
+        const storageData = await StorageService.get(['lastVisitedDomain', 'lastVisitedCulture']);
         let lastDomain = storageData.lastVisitedDomain || 'www.logos.com';
         let lastCulture = storageData.lastVisitedCulture || '';
 
@@ -480,11 +847,11 @@ const App = {
             lastDomain = activeUrlObj.hostname;
             const cultureParam = activeUrlObj.searchParams.get('culture');
             if (cultureParam) lastCulture = cultureParam;
+
             await StorageService.saveLastVisited(lastDomain, lastCulture);
             if (domainLabelEl) domainLabelEl.innerText = lastDomain;
         }
 
-        // 2. Bouton réouverture dernier site
         const openLastSiteBtn = document.getElementById('openLastSiteBtn');
         if (openLastSiteBtn) {
             openLastSiteBtn.addEventListener('click', () => {
@@ -495,82 +862,61 @@ const App = {
                 window.close();
             });
         }
+    }
 
-        // 3. Validation de la page
-        if (!tab || !tab.url || !tab.url.includes('logos.com/search')) {
-            UIManager.showInvalidPageError();
-            return;
-        }
-
-        const currentUrl = new URL(tab.url);
-        const searchParams = currentUrl.searchParams;
-
-        // 4. Initialisation UI
+    /**
+     * DECLARATION (PRIVATE): #loadAndRenderFilters
+     * Pipeline method to load storage data, fetch page facets, and render components.
+     * @param {chrome.tabs.Tab} tab - Active browser tab
+     * @param {URLSearchParams} searchParams - Current search parameters
+     * @param {Object} trackingData - Extracted tracking parameters
+     * USED IN: AppController.init()
+     */
+    async #loadAndRenderFilters(tab, searchParams, trackingData) {
         UIManager.initTabs();
         UIManager.fillInputs(searchParams);
         UIManager.setupFilterSearch();
 
-        // 5. Récupération des filtres AJAX
-        const { ajaxFilters, ajaxUrlString, ajaxResponseRaw } = await ApiService.fetchFilters(tab.url);
+        const presets = await StorageService.getPresets();
+        UIManager.renderPresetsList(presets);
 
-        // 6. Mise à jour de l'historique dans le Storage
+        const storageData = await StorageService.get(['knownFilters']);
         let knownFilters = storageData.knownFilters || {};
+
+        const { ajaxFilters, ajaxUrlString, ajaxResponseRaw } = await ApiService.fetchFilters(tab.url);
         knownFilters = await StorageService.updateKnownFilters(ajaxFilters, knownFilters);
 
-        // 7. Préparation des données par catégorie
         const rawUrlFilters = UrlBuilder.parseUrlFilters(searchParams);
-        const activeAjaxIds = new Set(ajaxFilters.map(f => f.id));
 
-        const categoriesActiveMap = {};
-        const categoriesHistoryMap = {};
-        let historyCount = 0;
+        const { categoriesActiveMap, categoriesHistoryMap, historyCount } = FilterProcessor.groupFilters(knownFilters, ajaxFilters, rawUrlFilters);
 
-        Object.keys(knownFilters).forEach(filterId => {
-            const isPresentInAjax = activeAjaxIds.has(filterId);
-            const ajaxItem = ajaxFilters.find(f => f.id === filterId);
-
-            // Vérification si la facette est cochée dans l'URL ou dans le retour API
-            const isChecked = rawUrlFilters.includes(filterId) ||
-                rawUrlFilters.some(urlF => urlF.startsWith(filterId.split('_')[0])) ||
-                Boolean(ajaxItem && ajaxItem.isSelected);
-
-            const filterObj = {
-                id: filterId,
-                label: knownFilters[filterId].label,
-                category: knownFilters[filterId].category || 'Général',
-                isChecked
-            };
-
-            if (isPresentInAjax || isChecked) {
-                if (!categoriesActiveMap[filterObj.category]) categoriesActiveMap[filterObj.category] = [];
-                categoriesActiveMap[filterObj.category].push(filterObj);
-            } else {
-                if (!categoriesHistoryMap[filterObj.category]) categoriesHistoryMap[filterObj.category] = [];
-                categoriesHistoryMap[filterObj.category].push(filterObj);
-                historyCount++;
-            }
-        });
-
-        // 8. Rendu des accordéons
         UIManager.renderFilterAccordions(document.getElementById('activeFiltersList'), categoriesActiveMap, false);
         UIManager.renderFilterAccordions(document.getElementById('historyFiltersList'), categoriesHistoryMap, true);
 
         const historyCountEl = document.getElementById('historyCount');
         if (historyCountEl) historyCountEl.innerText = historyCount;
 
-        // 9. Debug
-        const trackingData = UrlBuilder.extractTrackingData(searchParams);
         UIManager.renderDebugInfo(ajaxUrlString, ajaxResponseRaw, trackingData);
+    }
 
-        // 10. Mise à jour dynamique de l'URL
+    /**
+     * DECLARATION (PRIVATE): #bindEvents
+     * Centralized event listener registrations for user interaction.
+     * @param {chrome.tabs.Tab} tab - Active browser tab
+     * @param {URLSearchParams} searchParams - Current search parameters
+     * @param {Object} trackingData - Extracted tracking parameters
+     * USED IN: AppController.init()
+     */
+    #bindEvents(tab, searchParams, trackingData) {
         const updatePreview = () => {
-            const finalUrl = UrlBuilder.buildNewUrl(tab.url, searchParams, trackingData);
+            const formState = UIManager.getFormState();
+            const finalUrl = UrlBuilder.buildNewUrl(tab.url, searchParams, trackingData, formState);
             const urlPreviewEl = document.getElementById('urlPreview');
             if (urlPreviewEl) urlPreviewEl.value = finalUrl;
             return finalUrl;
         };
 
-        // Écouteur pour la mise à jour dynamique des badges lors des clics sur les checkboxes
+        // Dynamic badge update on checkbox state change
         document.addEventListener('change', (e) => {
             if (e.target.classList.contains('filter-checkbox')) {
                 const accordion = e.target.closest('.filter-category-accordion');
@@ -580,14 +926,174 @@ const App = {
             }
         });
 
+        // Recalculate preview URL on input changes
         document.querySelectorAll('input, select').forEach(el => {
             el.addEventListener('change', updatePreview);
             el.addEventListener('input', updatePreview);
         });
 
+        // --- SINGLE HISTORY FILTER DELETION ---
+        const historyListEl = document.getElementById('historyFiltersList');
+        if (historyListEl) {
+            historyListEl.addEventListener('click', async (e) => {
+                const deleteBtn = e.target.closest('.btn-delete-filter');
+                if (!deleteBtn) return;
+
+                const filterId = deleteBtn.dataset.filterId;
+                if (!filterId) return;
+
+                // Delete entry from local storage
+                await StorageService.removeHistoryFilter(filterId);
+
+                // Delete item element from DOM
+                const filterItem = deleteBtn.closest('.filter-item');
+                const accordion = deleteBtn.closest('.filter-category-accordion');
+
+                if (filterItem) filterItem.remove();
+
+                // Update category badge or remove empty accordion
+                if (accordion) {
+                    const remainingItems = accordion.querySelectorAll('.filter-item');
+                    if (remainingItems.length === 0) {
+                        accordion.remove();
+                    } else {
+                        UIManager.updateBadgeState(accordion);
+                    }
+                }
+
+                // Decrement global history counter
+                UIManager.decrementHistoryCount();
+                updatePreview();
+            });
+        }
+
+        // --- RESET BUTTONS ---
+        // Clear all history filters
+        const clearHistoryBtn = document.getElementById('purgeHistoryBtn');
+        if (clearHistoryBtn) {
+            clearHistoryBtn.addEventListener('click', async () => {
+                if (confirm("Voulez-vous vraiment effacer tout l'historique des filtres hors-page ?")) {
+                    await StorageService.clearSection('historyFilters');
+                    const historyContainer = document.getElementById('historyFiltersList');
+                    if (historyContainer) historyContainer.innerHTML = '';
+
+                    const historyCountEl = document.getElementById('historyCount');
+                    if (historyCountEl) historyCountEl.innerText = '0';
+
+                    updatePreview();
+                }
+            });
+        }
+
+        // Complete Factory Reset
+        const resetAllBtn = document.getElementById('resetAllDataBtn');
+        if (resetAllBtn) {
+            resetAllBtn.addEventListener('click', async () => {
+                if (confirm("⚠️ ATTENTION : Cela supprimera tous les filtres sauvegardés et vos présets. Continuer ?")) {
+                    await StorageService.clearAll();
+                    location.reload();
+                }
+            });
+        }
+
+        // --- IMPORT / EXPORT DATA MANAGEMENT ---
+        const exportBtn = document.getElementById('exportDataBtn');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', async () => {
+                const data = await StorageService.exportAllData();
+                const jsonStr = JSON.stringify(data, null, 2);
+                const fileName = `logos-query-builder-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                UIManager.triggerDownload(jsonStr, fileName);
+            });
+        }
+
+        const importBtn = document.getElementById('importDataBtn');
+        const fileInput = document.getElementById('importFileInput');
+
+        if (importBtn && fileInput) {
+            // Déclenche l'ouverture du sélecteur de fichier HTML existant
+            importBtn.addEventListener('click', () => {
+                fileInput.value = ''; // Réinitialise la sélection pour permettre d'importer le même fichier plusieurs fois
+                fileInput.click();
+            });
+
+            // Écoute le changement sur l'input HTML existant
+            fileInput.addEventListener('change', async (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        if (confirm("L'importation va remplacer toutes vos données actuelles. Continuer ?")) {
+                            await StorageService.importAllData(importedData);
+                            alert("Données importées avec succès !");
+                            location.reload();
+                        }
+                    } catch (err) {
+                        alert("Erreur lors de la lecture du fichier JSON : " + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        // --- PRESET MANAGEMENT ---
+        const savePresetBtn = document.getElementById('savePresetBtn');
+        if (savePresetBtn) {
+            savePresetBtn.addEventListener('click', async () => {
+                const presetName = prompt("Entrez un nom pour ce préset :");
+                if (!presetName || !presetName.trim()) return;
+
+                const formState = UIManager.getFormState();
+                const updatedPresets = await StorageService.savePreset(presetName.trim(), formState);
+
+                UIManager.renderPresetsList(updatedPresets);
+                const select = document.getElementById('presetSelect');
+                if (select) select.value = presetName.trim();
+
+                alert(`Préset "${presetName.trim()}" sauvegardé avec succès !`);
+            });
+        }
+
+        const presetSelect = document.getElementById('presetSelect');
+        if (presetSelect) {
+            presetSelect.addEventListener('change', async () => {
+                const selectedName = presetSelect.value;
+                if (!selectedName) return;
+
+                const presets = await StorageService.getPresets();
+                const presetData = presets[selectedName];
+
+                if (presetData) {
+                    UIManager.applyPresetToForm(presetData);
+                    updatePreview();
+                }
+            });
+        }
+
+        const deletePresetBtn = document.getElementById('deletePresetBtn');
+        if (deletePresetBtn) {
+            deletePresetBtn.addEventListener('click', async () => {
+                const selectedName = UIManager.getSelectedPresetName();
+                if (!selectedName) {
+                    alert("Veuillez d'abord sélectionner un préset à supprimer.");
+                    return;
+                }
+
+                if (confirm(`Voulez-vous vraiment supprimer le préset "${selectedName}" ?`)) {
+                    const updatedPresets = await StorageService.deletePreset(selectedName);
+                    UIManager.renderPresetsList(updatedPresets);
+                    updatePreview();
+                }
+            });
+        }
+
+        // Initial preview calculation
         updatePreview();
 
-        // 11. Actions Boutons
+        // Copy and Apply action button handlers
         const copyBtn = document.getElementById('copyUrlBtn');
         if (copyBtn) {
             copyBtn.addEventListener('click', () => {
@@ -603,134 +1109,11 @@ const App = {
                 window.close();
             });
         }
-
-        // PRESETS
-        const presets = await StorageService.getPresets();
-        UIManager.renderPresetsList(presets);
-
-        // 1. Sauvegarder un préset complet
-        const savePresetBtn = document.getElementById('savePresetBtn');
-        if (savePresetBtn) {
-            savePresetBtn.addEventListener('click', async () => {
-                const nameInput = document.getElementById('presetNameInput');
-                const presetName = nameInput ? nameInput.value.trim() : '';
-
-                if (!presetName) {
-                    alert('Veuillez entrer un nom pour le préset.');
-                    return;
-                }
-
-                // Capture de l'état complet de l'interface UI
-                const presetData = {
-                    query: document.getElementById('queryInput')?.value.trim() || '',
-                    sortBy: document.getElementById('sortBySelect')?.value || 'Relevance',
-                    limit: document.getElementById('limitSelect')?.value || '30',
-                    ownership: document.getElementById('ownershipSelect')?.value || 'all',
-                    filterIds: Array.from(document.querySelectorAll('.filter-checkbox:checked')).map(cb => cb.value)
-                };
-
-                const updatedPresets = await StorageService.savePreset(presetName, presetData);
-                UIManager.renderPresetsList(updatedPresets);
-                nameInput.value = '';
-                alert(`Préset complet "${presetName}" sauvegardé !`);
-            });
-        }
-
-        // 2. Appliquer un préset complet
-        const applyPresetBtn = document.getElementById('applyPresetBtn');
-        if (applyPresetBtn) {
-            applyPresetBtn.addEventListener('click', async () => {
-                const selectedName = UIManager.getSelectedPresetName();
-                if (!selectedName) return;
-
-                const currentPresets = await StorageService.getPresets();
-                const presetData = currentPresets[selectedName];
-
-                if (!presetData) return;
-
-                // A. Restauration des champs de recherche et sélecteurs principaux
-                const queryEl = document.getElementById('queryInput');
-                const sortEl = document.getElementById('sortBySelect');
-                const limitEl = document.getElementById('limitSelect');
-                const ownershipEl = document.getElementById('ownershipSelect');
-
-                if (queryEl) queryEl.value = presetData.query || '';
-                if (sortEl && presetData.sortBy) sortEl.value = presetData.sortBy;
-                if (limitEl && presetData.limit) limitEl.value = presetData.limit;
-                if (ownershipEl && presetData.ownership) ownershipEl.value = presetData.ownership;
-
-                // B. Restauration des filtres (cochés/décochés)
-                const targetFilterIds = presetData.filterIds || [];
-                document.querySelectorAll('.filter-checkbox').forEach(cb => {
-                    cb.checked = targetFilterIds.includes(cb.value);
-                });
-
-                // Mettre à jour tous les badges après l'application du préset
-                document.querySelectorAll('.filter-category-accordion').forEach(acc => UIManager.updateBadgeState(acc));
-
-                updatePreview();
-            });
-        }
-
-        // 3. Supprimer un préset
-        const deletePresetBtn = document.getElementById('deletePresetBtn');
-        if (deletePresetBtn) {
-            deletePresetBtn.addEventListener('click', async () => {
-                const selectedName = UIManager.getSelectedPresetName();
-                if (!selectedName) return;
-
-                if (confirm(`Voulez-vous supprimer le préset "${selectedName}" ?`)) {
-                    const updatedPresets = await StorageService.deletePreset(selectedName);
-                    UIManager.renderPresetsList(updatedPresets);
-                }
-            });
-        }
-
-        // ÉTAPE 4 : GESTION GRANULAIRE
-        const historyListContainer = document.getElementById('historyFiltersList');
-        if (historyListContainer) {
-            historyListContainer.addEventListener('click', async (e) => {
-                if (e.target.classList.contains('btn-delete-filter')) {
-                    const filterId = e.target.dataset.filterId;
-                    if (filterId) {
-                        await StorageService.removeHistoryFilter(filterId);
-                        location.reload();
-                    }
-                }
-            });
-        }
-
-        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-        if (clearHistoryBtn) {
-            clearHistoryBtn.addEventListener('click', async () => {
-                if (confirm('Voulez-vous supprimer tous les filtres de l\'historique hors-page ?')) {
-                    await StorageService.clearSection('historyFilters');
-                    location.reload();
-                }
-            });
-        }
-
-        const clearPresetsBtn = document.getElementById('clearPresetsBtn');
-        if (clearPresetsBtn) {
-            clearPresetsBtn.addEventListener('click', async () => {
-                if (confirm('Voulez-vous supprimer tous vos présets enregistrés ?')) {
-                    await StorageService.clearSection('presets');
-                    location.reload();
-                }
-            });
-        }
-
-        const resetAllBtn = document.getElementById('resetAllDataBtn');
-        if (resetAllBtn) {
-            resetAllBtn.addEventListener('click', async () => {
-                if (confirm('⚠️ ATTENTION : Voulez-vous TOUT réinitialiser ? Vos présets et votre historique seront définitivement perdus.')) {
-                    await StorageService.clearAll();
-                    alert('Mémoire locale intégralement réinitialisée.');
-                    location.reload();
-                }
-            });
-        }
     }
-};
+}
 
+// Global App Instance
+const App = new AppController();
+
+// Automatic startup upon DOM load
 document.addEventListener('DOMContentLoaded', () => App.init());
