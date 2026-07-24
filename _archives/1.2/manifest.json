@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Logos Query Builder",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "description": "Editeur d'URL et de recherche avancé pour Logos.com avec masquage visuel des filtres.",
     "permissions": [
         "activeTab",
