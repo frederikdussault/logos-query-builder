@@ -727,7 +727,7 @@ const UIManager = {
         const select = document.getElementById('presetSelect');
         if (!select) return;
 
-        select.innerHTML = '<option value="">-- Mes présets sauvegardés --</option>';
+        select.innerHTML = '<option value="">-- Sélectionnez un filtre sauvegardé --</option>';
         Object.keys(presets).forEach(name => {
             const option = document.createElement('option');
             option.value = name;

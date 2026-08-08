@@ -76,51 +76,72 @@
 
             <!-- Onglet 2 : Filtres -->
             <section class="tab-content" id="tab-filters">
-                <div class="presets-box">
+                <h3 class="section-title">Filtres Sauvegardés</h3>
+                <div class="field-group presets-box">
                     <div class="presets-header">
-                        <select id="presetSelect" title="Sélection de préset">
-                            <option value="">-- Mes présets sauvegardés --</option>
-                        </select>
-                        <button id="applyPresetBtn" type="button" class="btn-secondary"
-                            title="Appliquer ce préset">Appliquer</button>
-                        <button id="deletePresetBtn" type="button" class="btn-danger-icon"
-                            title="Supprimer ce préset">&times;</button>
+                        <div class="fields">
+                            <h3 class="section-title">Sélection d'un filtre</h3>
+                            <select id="presetSelect" title="Sélection de préset">
+                                <option value="">-- Sélectionnez un filtre sauvegardé --</option>
+                            </select>
+                        </div>
+                        <div class="buttons">
+                            <button id="applyPresetBtn" type="button" class="btn-secondary"
+                                title="Appliquer ce filtre">Appliquer</button>
+                            <button id="deletePresetBtn" type="button" class="btn-secondary btn-danger-icon"
+                                title="Supprimer ce filtre">&times; Supprimer</button>
+                        </div>
                     </div>
+
                     <div class="presets-save-row">
-                        <input type="text" id="presetNameInput" placeholder="Nom du préset (ex: Grec + Commentaires)">
-                        <button id="savePresetBtn" type="button" class="btn-primary-small">💾 Sauvegarder</button>
+                        <h3 class="section-title">Création de filtre</h3>
+                        <div class="fields">
+                            <input type="text" id="presetNameInput"
+                                placeholder="Nom du filtre (ex: Grec + Commentaires)">
+                        </div>
+                        <div class="buttons">
+                            <button id="savePresetBtn" type="button" class="btn-secondary">💾 Sauvegarder</button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="filter-search-box">
-                    <input type="text" id="filterSearchInput" placeholder="Rechercher un filtre ou une catégorie..."
-                        autocomplete="off">
-                    <button id="clearFilterSearchBtn" type="button" class="btn-clear"
-                        style="display: none;">&times;</button>
-                </div>
-
-                <h3 class="section-title">Filtres vus sur la page active</h3>
-                <div id="activeFiltersList" class="filters-container">
-                    <em>Analyse du DOM en cours...</em>
-                </div>
-
-                <details class="history-accordion">
-                    <summary>Filtres hors-page / Historiques (<span id="historyCount">0</span>)</summary>
-                    <div id="historyFiltersList" class="filters-container">
-                        <em>Aucun filtre historique.</em>
+                <div class="field-group filter-search-box">
+                    <h3 class="section-title">Recherche de catégorie</h3>
+                    <div class="fields">
+                        <input type="text" id="filterSearchInput" placeholder="Rechercher un filtre ou une catégorie..."
+                            autocomplete="off">
                     </div>
-                    <button id="purgeHistoryBtn" class="btn-danger-small">🗑️ Purger l'historique masqué</button>
-                </details>
+                    <div class="buttons">
+                        <button id="clearFilterSearchBtn" type="button" class="btn-clear"
+                            style="display: none;">&times;</button>
+                    </div>
+
+                    <h3 class="section-title">Catégories de filtre sur la page active</h3>
+                    <div id="activeFiltersList" class="filters-container">
+                        <em>Analyse du DOM en cours...</em>
+                    </div>
+                </div>
+
+                <div class="field-group filter-history">
+                    <h3 class="section-title">Catégories de filtre hors page</h3>
+                    <details class="history-accordion">
+                        <summary>Filtres hors-page / Historiques (<span id="historyCount">0</span>)</summary>
+                        <div id="historyFiltersList" class="filters-container">
+                            <em>Aucun filtre historique.</em>
+                        </div>
+                        <button id="purgeHistoryBtn" class="btn-danger-small">🗑️ Purger l'historique masqué</button>
+                    </details>
+                </div>
             </section>
 
             <!-- Onglet 3 : Avancé -->
             <section class="tab-content" id="tab-advanced">
                 <h3 class="section-title">Données de la requête AJAX</h3>
-                <label><strong>URL AJAX :</strong></label>
+                <label for="ajaxUrl">URL :</label>
                 <div id="ajaxUrl" class="code-block" style="word-break: break-all; margin-bottom: 10px;"><em>Appel AJAX
                         en cours...</em></div>
 
-                <label><strong>Réponse AJAX :</strong></label>
+                <label for="ajaxResult">Réponse :</label>
                 <pre id="ajaxResult" class="code-block"
                     style="max-height: 180px; overflow-y: auto;"><em>En attente des données...</em></pre>
 
@@ -161,7 +182,7 @@
             <textarea id="urlPreview" readonly placeholder="Génération de l'URL..."></textarea>
             <div class="action-buttons">
                 <button id="copyUrlBtn" class="btn-secondary">📋 Copier l'URL</button>
-                <button id="applyUrlBtn" class="btn-primary">🚀 Appliquer et Naviguer</button>
+                <button id="applyUrlBtn" class="btn-primary">🚀 Appliquer (recharge la page)</button>
             </div>
         </footer>
 
