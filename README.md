@@ -66,3 +66,8 @@ logos-query-builder/
     ├── popup.css          # Styles CSS modernes et responsive
     ├── popup.js           # Logique JavaScript (Architecture modulaire : Storage, UrlBuilder, ApiService, UIManager, AppController)
     └── icon.png
+
+
+## installation développement du projet
+
+```npm install --save-dev @eslint/js globals jest jest-environment-jsdom```
