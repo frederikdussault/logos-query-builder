@@ -11,8 +11,8 @@
     --border-subtle: #e2e8f0;
     --text-main: #0f172a;
     --text-muted: #64748b;
-    --radius: 6px;
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+    --radius: 0.375rem;
+    --shadow-sm: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.05);
 }
 
 *,
@@ -25,8 +25,10 @@ html,
 body {
     margin: 0;
     padding: 0;
-    width: 480px;
-    height: 600px;
+    width: 30rem;
+    /* 480px */
+    height: 37.5rem;
+    /* 600px */
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background-color: var(--bg-app);
@@ -40,36 +42,75 @@ body {
     height: 100%;
 }
 
+/* --- CLASSES UTILITAIRES GLOBALES --- */
+.hidden {
+    display: none !important;
+}
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+.badge-remove {
+    margin-left: 0.5rem;
+    cursor: pointer;
+    color: #ef4444;
+    font-weight: bold;
+}
+
+.badge-remove:hover {
+    color: #dc2626;
+}
+
+.text-success {
+    color: #16a34a;
+}
+
+.text-error {
+    color: #dc2626;
+}
+
+.error-message {
+    color: #dc2626;
+    padding: 0.9375rem;
+    text-align: center;
+}
+
+.preset-message {
+    margin-top: 0.3125rem;
+    font-size: 0.6875rem;
+}
+
 /* --- 1. HEADER (BRANDING LOGOS) --- */
 .header {
     flex-shrink: 0;
-    padding: 12px 14px 0 14px;
+    padding: 0.75rem 0.875rem 0 0.875rem;
     background-color: var(--logos-brand);
     color: #FFFFFF;
     z-index: 10;
 }
 
 .header-title h2 {
-    margin: 0 0 8px 0;
-    font-size: 15px;
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9375rem;
     font-weight: 700;
     color: #FFFFFF;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 0.375rem;
 }
 
 .btn-domain {
     width: 100%;
-    padding: 6px 10px;
+    padding: 0.375rem 0.625rem;
     background-color: rgba(255, 255, 255, 0.18);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 0.0625rem solid rgba(255, 255, 255, 0.3);
     border-radius: var(--radius);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 500;
     color: #FFFFFF;
     cursor: pointer;
-    margin-bottom: 10px;
+    margin-bottom: 0.625rem;
     text-align: left;
     transition: background-color 0.15s ease;
 }
@@ -81,28 +122,26 @@ body {
 /* ONGLETS DANS LE HEADER */
 .tabs {
     display: flex;
-    gap: 4px;
+    gap: 0.25rem;
     margin-bottom: 0;
 }
 
 .tab-btn {
     flex: 1;
-    padding: 8px 6px;
+    padding: 0.5rem 0.375rem;
     border: none;
     background: none;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.75);
-    /* CORRIGÉ : Lisibilité optimale sur #1e6afe */
-    border-bottom: 3px solid transparent;
+    border-bottom: 0.1875rem solid transparent;
     transition: all 0.15s ease;
 }
 
 .tab-btn.active {
     color: #FFFFFF;
-    border-bottom: 3px solid #FFFFFF;
-    /* CORRIGÉ : Soulignement blanc bien visible */
+    border-bottom: 0.1875rem solid #FFFFFF;
 }
 
 .tab-btn:hover:not(.active) {
@@ -114,7 +153,7 @@ body {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 14px;
+    padding: 0.875rem;
 }
 
 .tab-content {
@@ -126,28 +165,28 @@ body {
 }
 
 .section-title {
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.03125rem;
     color: var(--text-muted);
-    margin: 0 0 8px 0;
+    margin: 0 0 0.5rem 0;
 }
 
 /* CARTES & FORMULAIRES */
 .field-group {
-    margin-bottom: 12px;
+    margin-bottom: 0.75rem;
     background: var(--bg-card);
-    padding: 10px;
+    padding: 0.625rem;
     border-radius: var(--radius);
-    border: 1px solid var(--border-subtle);
+    border: 0.0625rem solid var(--border-subtle);
     box-shadow: var(--shadow-sm);
 }
 
 .field-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 0.625rem;
 }
 
 .field-grid-2 .field-group {
@@ -156,10 +195,10 @@ body {
 
 label {
     display: block;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 600;
     color: var(--text-main);
-    margin-bottom: 6px;
+    margin-bottom: 0.375rem;
 }
 
 input[type="text"],
@@ -167,10 +206,10 @@ select,
 textarea {
     width: 100%;
     max-width: 100%;
-    padding: 7px 9px;
-    border: 1px solid var(--border-subtle);
+    padding: 0.4375rem 0.5625rem;
+    border: 0.0625rem solid var(--border-subtle);
     border-radius: var(--radius);
-    font-size: 12px;
+    font-size: 0.75rem;
     background-color: #FFFFFF;
     color: var(--text-main);
     outline: none;
@@ -181,8 +220,7 @@ input[type="text"]:focus,
 select:focus,
 textarea:focus {
     border-color: var(--logos-accent);
-    box-shadow: 0 0 0 2px rgba(30, 106, 254, 0.2);
-    /* CORRIGÉ : Halo ajusté sur le bleu #1e6afe */
+    box-shadow: 0 0 0 0.125rem rgba(30, 106, 254, 0.2);
 }
 
 /* --- 3. ACCORDÉONS, FILTRES & BADGES --- */
@@ -198,17 +236,17 @@ textarea:focus {
 
 .filters-container {
     background: var(--bg-card);
-    padding: 8px;
-    border: 1px solid var(--border-subtle);
+    padding: 0.5rem;
+    border: 0.0625rem solid var(--border-subtle);
     border-radius: var(--radius);
-    margin-bottom: 10px;
+    margin-bottom: 0.625rem;
     box-shadow: var(--shadow-sm);
 }
 
 .filter-category-accordion {
-    border: 1px solid var(--border-subtle);
+    border: 0.0625rem solid var(--border-subtle);
     border-radius: var(--radius);
-    margin-bottom: 6px;
+    margin-bottom: 0.375rem;
     background: var(--bg-card);
     overflow: hidden;
     transition: border-color 0.15s ease;
@@ -216,15 +254,13 @@ textarea:focus {
 
 .filter-category-accordion[open] {
     border-color: rgba(30, 106, 254, 0.4);
-    /* Bordure légèrement bleutée si ouvert */
 }
 
-/* Retrait de la flèche par défaut du navigateur */
 .filter-category-summary {
-    padding: 8px 10px;
+    padding: 0.5rem 0.625rem;
     background: #F8FAFC;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     display: flex;
     justify-content: space-between;
@@ -232,34 +268,31 @@ textarea:focus {
     user-select: none;
     transition: background-color 0.15s ease;
     list-style: none;
-    /* Masque la puce standard Safari/Chrome */
 }
 
 .filter-category-summary::-webkit-details-marker {
     display: none;
-    /* Masque la flèche <details> standard */
 }
 
 .filter-category-summary:hover {
     background: #F1F5F9;
 }
 
-/* Titre et icône chevron personnalisé dans le summary */
 .summary-title-wrapper {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 0.375rem;
 }
 
 .summary-chevron {
     display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-right: 2px solid var(--text-muted);
-    border-bottom: 2px solid var(--text-muted);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 0.125rem solid var(--text-muted);
+    border-bottom: 0.125rem solid var(--text-muted);
     transform: rotate(-45deg);
     transition: transform 0.2s ease;
-    margin-right: 2px;
+    margin-right: 0.125rem;
 }
 
 .filter-category-accordion[open] .summary-chevron {
@@ -268,29 +301,29 @@ textarea:focus {
 
 .filter-search-box {
     position: relative;
-    margin-bottom: 12px;
+    margin-bottom: 0.75rem;
 }
 
 .filter-search-box input {
     width: 100%;
-    padding: 8px 30px 8px 10px;
-    border: 1px solid var(--border-subtle, #ccc);
-    border-radius: 4px;
-    font-size: 13px;
+    padding: 0.5rem 1.875rem 0.5rem 0.625rem;
+    border: 0.0625rem solid var(--border-subtle, #ccc);
+    border-radius: 0.25rem;
+    font-size: 0.8125rem;
     box-sizing: border-box;
 }
 
 .filter-search-box .btn-clear {
     position: absolute;
-    right: 8px;
+    right: 0.5rem;
     top: 50%;
     transform: translateY(-50%);
     background: none;
     border: none;
-    font-size: 16px;
+    font-size: 1rem;
     color: #888;
     cursor: pointer;
-    padding: 0 4px;
+    padding: 0 0.25rem;
 }
 
 .filter-search-box .btn-clear:hover {
@@ -301,14 +334,13 @@ textarea:focus {
 .category-badge {
     background: #E2E8F0;
     color: var(--text-muted);
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 10px;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.625rem;
     font-weight: 700;
     transition: all 0.15s ease;
 }
 
-/* Style de badge actif quand des filtres sont cochés */
 .category-badge.has-active,
 .filter-category-accordion.has-active .category-badge {
     background: var(--logos-brand);
@@ -317,20 +349,20 @@ textarea:focus {
 
 /* LISTE DE CHECKBOXES */
 .filter-category-items {
-    padding: 8px 10px;
-    border-top: 1px solid #F1F5F9;
+    padding: 0.5rem 0.625rem;
+    border-top: 0.0625rem solid #F1F5F9;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 0.25rem;
 }
 
 .filter-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    padding: 4px 6px;
-    border-radius: 4px;
+    gap: 0.5rem;
+    font-size: 0.6875rem;
+    padding: 0.25rem 0.375rem;
+    border-radius: 0.25rem;
     color: var(--text-main);
     cursor: pointer;
     transition: background-color 0.12s ease;
@@ -342,9 +374,8 @@ textarea:focus {
 
 .filter-item input[type="checkbox"] {
     accent-color: var(--logos-brand);
-    /* Colore la case cochée avec le bleu Logos */
-    width: 14px;
-    height: 14px;
+    width: 0.875rem;
+    height: 0.875rem;
     cursor: pointer;
     margin: 0;
 }
@@ -353,20 +384,18 @@ textarea:focus {
 .code-block {
     background-color: #F8FAFC;
     color: #0F172A;
-    border: 1px solid var(--border-subtle);
-    padding: 8px 10px;
+    border: 0.0625rem solid var(--border-subtle);
+    padding: 0.5rem 0.625rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    font-size: 11px;
+    font-size: 0.6875rem;
     line-height: 1.4;
     border-radius: var(--radius);
     word-break: break-all;
     white-space: pre-wrap;
-    /* Conserve la mise en page du JSON si indenté */
 }
 
-/* Ajustement pour le bloc préformaté (Réponse AJAX) */
 pre.code-block {
-    max-height: 160px;
+    max-height: 10rem;
     overflow-y: auto;
     margin: 0;
 }
@@ -375,25 +404,24 @@ pre.code-block {
     font-weight: bold;
 }
 
-/* --- Settings Tab --- */
-
+/* --- SETTINGS TAB --- */
 .settings-card {
     background: var(--bg-card, #ffffff);
-    border: 1px solid var(--border-subtle, #e2e8f0);
-    border-radius: var(--radius, 6px);
-    padding: 12px;
-    margin-bottom: 12px;
+    border: 0.0625rem solid var(--border-subtle, #e2e8f0);
+    border-radius: var(--radius, 0.375rem);
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
 }
 
 .settings-card h4 {
-    margin: 0 0 4px 0;
-    font-size: 13px;
+    margin: 0 0 0.25rem 0;
+    font-size: 0.8125rem;
 }
 
 .settings-card .text-muted {
-    font-size: 11px;
+    font-size: 0.6875rem;
     color: var(--text-muted, #64748b);
-    margin-bottom: 8px;
+    margin-bottom: 0.5rem;
 }
 
 .danger-zone {
@@ -404,17 +432,17 @@ pre.code-block {
 /* --- 3. FOOTER --- */
 .footer {
     flex-shrink: 0;
-    padding: 10px 14px 12px 14px;
+    padding: 0.625rem 0.875rem 0.75rem 0.875rem;
     background-color: var(--bg-card);
-    border-top: 1px solid var(--border-subtle);
-    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.03);
+    border-top: 0.0625rem solid var(--border-subtle);
+    box-shadow: 0 -0.125rem 0.375rem rgba(0, 0, 0, 0.03);
 }
 
 textarea#urlPreview {
-    height: 42px;
+    height: 2.625rem;
     resize: none;
-    font-size: 10px;
-    margin-bottom: 10px;
+    font-size: 0.625rem;
+    margin-bottom: 0.625rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     background-color: #F8FAFC;
     color: var(--text-muted);
@@ -422,17 +450,17 @@ textarea#urlPreview {
 
 .action-buttons {
     display: flex;
-    gap: 10px;
+    gap: 0.625rem;
 }
 
 .btn-primary,
 .btn-secondary,
 .btn-danger-small {
-    padding: 8px 12px;
+    padding: 0.5rem 0.75rem;
     border: none;
     border-radius: var(--radius);
     cursor: pointer;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     transition: background-color 0.15s ease, transform 0.05s ease;
 }
@@ -464,9 +492,9 @@ textarea#urlPreview {
 .btn-danger-small {
     background: #EF4444;
     color: #FFFFFF;
-    font-size: 10px;
-    padding: 4px 8px;
-    margin-top: 6px;
+    font-size: 0.625rem;
+    padding: 0.25rem 0.5rem;
+    margin-top: 0.375rem;
 }
 
 .btn-danger-small:hover {

@@ -627,7 +627,7 @@ const UIManager = {
     showInvalidPageError() {
         const tabSearch = document.getElementById('tab-search');
         if (tabSearch) {
-            tabSearch.innerHTML = '<div style="padding:15px; color:#c00; text-align:center;">⚠️ Veuillez ouvrir l\'extension sur une page de recherche Logos.com (https://*.logos.com/search).</div>';
+            tabSearch.innerHTML = '<div class="error-message">⚠️ Veuillez ouvrir l\'extension sur une page de recherche Logos.com (https://*.logos.com/search).</div>';
         }
     },
 
@@ -640,7 +640,7 @@ const UIManager = {
     showGlobalError(message) {
         const container = document.body;
         if (container) {
-            container.innerHTML = `<div style="padding:20px; color:#c00; text-align:center;">⚠️ ${message}</div>`;
+            container.innerHTML = `<div class="error-message">⚠️ ${message}</div>`;
         }
     },
 
@@ -991,7 +991,13 @@ class AppController {
             resetAllBtn.addEventListener('click', async () => {
                 if (confirm("⚠️ ATTENTION : Cela supprimera tous les filtres sauvegardés et vos présets. Continuer ?")) {
                     await StorageService.clearAll();
-                    location.reload();
+
+                    // Vider / Rendre à nouveau les vues
+                    UIManager.renderPresetsList({});
+                    await this.#loadAndRenderFilters();
+
+                    // Mettre à jour la prévisualisation de l'URL
+                    this.updatePreview();
                 }
             });
         }
@@ -1028,8 +1034,14 @@ class AppController {
                         const importedData = JSON.parse(e.target.result);
                         if (confirm("L'importation va remplacer toutes vos données actuelles. Continuer ?")) {
                             await StorageService.importAllData(importedData);
-                            alert("Données importées avec succès !");
-                            location.reload();
+
+                            // Rafraîchissement ciblé du DOM sans recharger la fenêtre
+                            const presets = await StorageService.getPresets();
+                            UIManager.renderPresetsList(presets);
+                            await this.#loadAndRenderFilters();
+                            this.updatePreview();
+
+                            alert('Données importées avec succès !');
                         }
                     } catch (err) {
                         alert("Erreur lors de la lecture du fichier JSON : " + err.message);
