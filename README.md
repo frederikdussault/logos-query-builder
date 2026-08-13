@@ -70,4 +70,6 @@ logos-query-builder/
 
 ## installation développement du projet
 
-```npm install --save-dev @eslint/js globals jest jest-environment-jsdom```
+```bash
+npm install --save-dev @eslint/js globals jest jest-environment-jsdom
+```
