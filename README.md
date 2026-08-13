@@ -68,7 +68,7 @@ logos-query-builder/
     └── icon.png
 ```
 
-## installation développement du projet
+## Installation développement du projet
 
 ```bash
 npm install --save-dev @eslint/js globals jest jest-environment-jsdom
