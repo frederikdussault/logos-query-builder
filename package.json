@@ -18,11 +18,43 @@
   "license": "ISC",
   "author": "Frédérik Dussault",
   "type": "commonjs",
-  "main": "popup.html",
+  "main": "src/popup.html",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "jest",
+    "lint": "eslint .",
+    "pull": "git pull origin main && git pull origin",
+    "build:v": "npm -v && node -v",
+    "build:check": "npm outdated && npm audit",
+    "build:clean": "rm -rf node_modules package-lock.json && npm install --no-optional && npm audit && npm test",
+    "audit:ci": "npm dedupe && npm audit --audit-level=high",
+    "audit:full": "npm dedupe && npm audit",
+    "audit:explain": "npm explain",
+    "audit:json": "npm audit --json"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.8.1",
+    "globals": "^17.11.0",
+    "jest": "^30.4.2",
+    "jest-environment-jsdom": "^30.4.1"
+  },
+  "allowScripts": {
+    "unrs-resolver@1.12.2": true
+  },
+  "eslintConfig": {
+    "env": {
+      "browser": true,
+      "es2021": true,
+      "node": true,
+      "jest": true
+    },
+    "extends": "eslint:recommended",
+    "parserOptions": {
+      "ecmaVersion": "latest",
+      "sourceType": "script"
+    }
   }
 }

@@ -59,8 +59,15 @@ Elle permet de manipuler facilement les paramètres d'URL, de filtrer les résul
 
 ```text
 logos-query-builder/
-├── manifest.json      # Configuration du Manifest V3 de l'extension
-├── popup.html         # Structure HTML de l'interface utilisateur
-├── popup.css          # Styles CSS modernes et responsive
-├── popup.js           # Logique JavaScript (Architecture modulaire : Storage, UrlBuilder, ApiService, UIManager, AppController)
-└── README.md          # Documentation du projet
+├── README.md          # Documentation du projet
+└── src
+    ├── manifest.json      # Configuration du Manifest V3 de l'extension
+    ├── popup.html         # Structure HTML de l'interface utilisateur
+    ├── popup.css          # Styles CSS modernes et responsive
+    ├── popup.js           # Logique JavaScript (Architecture modulaire : Storage, UrlBuilder, ApiService, UIManager, AppController)
+    └── icon.png
+
+
+## installation développement du projet
+
+```npm install --save-dev @eslint/js globals jest jest-environment-jsdom```
