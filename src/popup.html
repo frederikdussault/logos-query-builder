@@ -20,8 +20,8 @@
                 🌐 Ouvrir le dernier site (<span id="lastDomainLabel">...</span>)
             </button>
 
-            <!-- ONGLETS -->
-            <nav class="tabs">
+            <!-- ONGLETS -- Pourrait-on le construire dynamiquement ? -->
+            <nav id="tabs" class="tabs">
                 <button class="tab-btn active" data-tab="tab-search">Recherche & Tri</button>
                 <button class="tab-btn" data-tab="tab-filters">Filtres</button>
                 <button class="tab-btn" data-tab="tab-advanced">Avancé</button>
@@ -76,8 +76,8 @@
 
             <!-- Onglet 2 : Filtres -->
             <section class="tab-content" id="tab-filters">
-                <h3 class="section-title">Filtres Sauvegardés</h3>
                 <div class="field-group presets-box">
+                    <h3 class="section-title">Filtres Sauvegardés</h3>
                     <div class="presets-header">
                         <div class="fields">
                             <h3 class="section-title">Sélection d'un filtre</h3>
@@ -136,6 +136,7 @@
             <!-- Onglet 3 : Avancé -->
             <section class="tab-content" id="tab-advanced">
                 <h3 class="section-title">Données de la requête AJAX</h3>
+
                 <label for="ajaxUrl">URL :</label>
                 <div id="ajaxUrl" class="code-block"><em>Appel AJAX
                         en cours...</em></div>

@@ -421,6 +421,39 @@ const FilterProcessor = {
  * Used by: AppController.#setupDomainInfo(), AppController.#loadAndRenderFilters(), AppController.#bindEvents()
  */
 const UIManager = {
+    elements: {
+        header: {
+            button: null,
+            nav: {}
+        },
+        main: {
+            tabSearch: {
+                queryInput: null,
+                sortBySelect: null,
+                limitSelect: null,
+                ownershipSelect: null,
+            },
+            tabFilters: {
+                presetsBox: null,
+                filterSearchBox: null,
+                filterHistory: null,
+            },
+            tabAdvanced: {
+                ajaxUrlEl: null,
+                ajaxResultEl: null,
+                trackingInfoEl: null,
+            },
+            tabSettings: {
+                exportDataBtn: null,
+                importDataBtn: null,
+                resetDataBtn: null,
+            },
+        },
+        footer: {
+
+        },
+    },
+
     /**
      * DECLARATION: initTabs
      * Binds tab switching clicks in popup UI.
@@ -444,15 +477,15 @@ const UIManager = {
      * USED IN: AppController.#loadAndRenderFilters()
      */
     fillInputs(searchParams) {
-        const queryEl = document.getElementById('queryInput');
-        const sortEl = document.getElementById('sortBySelect');
-        const limitEl = document.getElementById('limitSelect');
-        const ownershipEl = document.getElementById('ownershipSelect');
+        const queryInput = document.getElementById('queryInput');
+        const sortBySelect = document.getElementById('sortBySelect');
+        const limitSelect = document.getElementById('limitSelect');
+        const ownershipSelect = document.getElementById('ownershipSelect');
 
-        if (queryEl) queryEl.value = searchParams.get('query') || '';
-        if (sortEl) sortEl.value = searchParams.get('sortBy') || 'Relevance';
-        if (limitEl) limitEl.value = searchParams.get('limit') || '30';
-        if (ownershipEl) ownershipEl.value = searchParams.get('ownership') || 'all';
+        if (queryInput) queryInput.value = searchParams.get('query') || '';
+        if (sortBySelect) sortBySelect.value = searchParams.get('sortBy') || 'Relevance';
+        if (limitSelect) limitSelect.value = searchParams.get('limit') || '30';
+        if (ownershipSelect) ownershipSelect.value = searchParams.get('ownership') || 'all';
     },
 
     /**
@@ -463,17 +496,17 @@ const UIManager = {
      */
     getFormState() {
         const queryInput = document.getElementById('queryInput');
-        const sortByEl = document.getElementById('sortBySelect');
-        const limitEl = document.getElementById('limitSelect');
-        const ownershipEl = document.getElementById('ownershipSelect');
+        const sortBySelect = document.getElementById('sortBySelect');
+        const limitSelect = document.getElementById('limitSelect');
+        const ownershipSelect = document.getElementById('ownershipSelect');
 
         const selectedFilters = Array.from(document.querySelectorAll('.filter-checkbox:checked')).map(cb => cb.value);
 
         return {
             query: queryInput ? queryInput.value : '',
-            sortBy: sortByEl ? sortByEl.value : 'Relevance',
-            limit: limitEl ? limitEl.value : '30',
-            ownership: ownershipEl ? ownershipEl.value : 'all',
+            sortBy: sortBySelect ? sortBySelect.value : 'Relevance',
+            limit: limitSelect ? limitSelect.value : '30',
+            ownership: ownershipSelect ? ownershipSelect.value : 'all',
             selectedFilters
         };
     },
@@ -488,14 +521,14 @@ const UIManager = {
         if (!presetData) return;
 
         const queryInput = document.getElementById('queryInput');
-        const sortByEl = document.getElementById('sortBySelect');
-        const limitEl = document.getElementById('limitSelect');
-        const ownershipEl = document.getElementById('ownershipSelect');
+        const sortBySelect = document.getElementById('sortBySelect');
+        const limitSelect = document.getElementById('limitSelect');
+        const ownershipSelect = document.getElementById('ownershipSelect');
 
         if (queryInput && presetData.query !== undefined) queryInput.value = presetData.query;
-        if (sortByEl && presetData.sortBy !== undefined) sortByEl.value = presetData.sortBy;
-        if (limitEl && presetData.limit !== undefined) limitEl.value = presetData.limit;
-        if (ownershipEl && presetData.ownership !== undefined) ownershipEl.value = presetData.ownership;
+        if (sortBySelect && presetData.sortBy !== undefined) sortBySelect.value = presetData.sortBy;
+        if (limitSelect && presetData.limit !== undefined) limitSelect.value = presetData.limit;
+        if (ownershipSelect && presetData.ownership !== undefined) ownershipSelect.value = presetData.ownership;
 
         const targetFilters = presetData.selectedFilters || [];
         document.querySelectorAll('.filter-checkbox').forEach(cb => {
