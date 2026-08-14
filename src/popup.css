@@ -164,6 +164,10 @@ body {
     display: block;
 }
 
+#tab-advanced .section-title {
+    margin-top: 12px;
+}
+
 .section-title {
     font-size: 0.6875rem;
     font-weight: 700;
@@ -381,6 +385,15 @@ textarea:focus {
 }
 
 /* BLOC CODE - DÉBOGAGE & AVANCÉ */
+#ajaxUrl.code-block {
+    margin-bottom: 10px;
+}
+
+#ajaxResult.code-block {
+    max-height: 180px;
+    overflow-y: auto;
+}
+
 .code-block {
     background-color: #F8FAFC;
     color: #0F172A;
