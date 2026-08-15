@@ -1,0 +1,308 @@
+{
+  "header": {
+    "cssSelector": "header.header",
+    "elementType": "header",
+    "children": {
+      "openLastSiteBtn": {
+        "cssSelector": "#openLastSiteBtn",
+        "elementType": "button",
+        "children": {
+          "lastDomainLabel": {
+            "cssSelector": "#lastDomainLabel",
+            "elementType": "span"
+          }
+        }
+      },
+      "tabs": {
+        "cssSelector": "#tabs",
+        "elementType": "nav",
+        "children": {
+          "tabSearchBtn": {
+            "cssSelector": "button.tab-btn.active",
+            "elementType": "button"
+          },
+          "tabFiltersBtn": {
+            "cssSelector": "button.tab-btn",
+            "elementType": "button"
+          },
+          "tabAdvancedBtn": {
+            "cssSelector": "button.tab-btn",
+            "elementType": "button"
+          },
+          "tabSettingsBtn": {
+            "cssSelector": "button.tab-btn",
+            "elementType": "button"
+          }
+        }
+      }
+    }
+  },
+  "main": {
+    "cssSelector": "main.tab-content-container",
+    "elementType": "main",
+    "children": {
+      "tabSearch": {
+        "cssSelector": "#tab-search",
+        "elementType": "section",
+        "children": {
+          "div0": {
+            "cssSelector": "div.field-group.highlight",
+            "elementType": "div",
+            "children": {
+              "queryInput": {
+                "cssSelector": "#queryInput",
+                "elementType": "input[type=\"text\"]"
+              }
+            }
+          },
+          "div1": {
+            "cssSelector": "div.field-group",
+            "elementType": "div",
+            "children": {
+              "sortBySelect": {
+                "cssSelector": "#sortBySelect",
+                "elementType": "select"
+              }
+            }
+          },
+          "div2": {
+            "cssSelector": "div.field-grid-2",
+            "elementType": "div",
+            "children": {
+              "div0": {
+                "cssSelector": "div.field-group",
+                "elementType": "div",
+                "children": {
+                  "limitSelect": {
+                    "cssSelector": "#limitSelect",
+                    "elementType": "select"
+                  }
+                }
+              },
+              "div1": {
+                "cssSelector": "div.field-group",
+                "elementType": "div",
+                "children": {
+                  "ownershipSelect": {
+                    "cssSelector": "#ownershipSelect",
+                    "elementType": "select"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "tabFilters": {
+        "cssSelector": "#tab-filters",
+        "elementType": "section",
+        "children": {
+          "div0": {
+            "cssSelector": "div.field-group.presets-box",
+            "elementType": "div",
+            "children": {
+              "div0": {
+                "cssSelector": "div.presets-header",
+                "elementType": "div",
+                "children": {
+                  "div0": {
+                    "cssSelector": "div.fields",
+                    "elementType": "div",
+                    "children": {
+                      "presetSelect": {
+                        "cssSelector": "#presetSelect",
+                        "elementType": "select"
+                      }
+                    }
+                  },
+                  "div1": {
+                    "cssSelector": "div.buttons",
+                    "elementType": "div",
+                    "children": {
+                      "applyPresetBtn": {
+                        "cssSelector": "#applyPresetBtn",
+                        "elementType": "button"
+                      },
+                      "deletePresetBtn": {
+                        "cssSelector": "#deletePresetBtn",
+                        "elementType": "button"
+                      }
+                    }
+                  }
+                }
+              },
+              "div1": {
+                "cssSelector": "div.presets-save-row",
+                "elementType": "div",
+                "children": {
+                  "div0": {
+                    "cssSelector": "div.fields",
+                    "elementType": "div",
+                    "children": {
+                      "presetNameInput": {
+                        "cssSelector": "#presetNameInput",
+                        "elementType": "input[type=\"text\"]"
+                      }
+                    }
+                  },
+                  "div1": {
+                    "cssSelector": "div.buttons",
+                    "elementType": "div",
+                    "children": {
+                      "savePresetBtn": {
+                        "cssSelector": "#savePresetBtn",
+                        "elementType": "button"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "div1": {
+            "cssSelector": "div.field-group.filter-search-box",
+            "elementType": "div",
+            "children": {
+              "div0": {
+                "cssSelector": "div.fields",
+                "elementType": "div",
+                "children": {
+                  "filterSearchInput": {
+                    "cssSelector": "#filterSearchInput",
+                    "elementType": "input[type=\"text\"]"
+                  }
+                }
+              },
+              "div1": {
+                "cssSelector": "div.buttons",
+                "elementType": "div",
+                "children": {
+                  "clearFilterSearchBtn": {
+                    "cssSelector": "#clearFilterSearchBtn",
+                    "elementType": "button"
+                  }
+                }
+              },
+              "activeFiltersList": {
+                "cssSelector": "#activeFiltersList",
+                "elementType": "div"
+              }
+            }
+          },
+          "div2": {
+            "cssSelector": "div.field-group.filter-history",
+            "elementType": "div",
+            "children": {
+              "details0": {
+                "cssSelector": "details.history-accordion",
+                "elementType": "details",
+                "children": {
+                  "summary0": {
+                    "cssSelector": "summary",
+                    "elementType": "summary",
+                    "children": {
+                      "historyCount": {
+                        "cssSelector": "#historyCount",
+                        "elementType": "span"
+                      }
+                    }
+                  },
+                  "historyFiltersList": {
+                    "cssSelector": "#historyFiltersList",
+                    "elementType": "div"
+                  },
+                  "purgeHistoryBtn": {
+                    "cssSelector": "#purgeHistoryBtn",
+                    "elementType": "button"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "tabAdvanced": {
+        "cssSelector": "#tab-advanced",
+        "elementType": "section",
+        "children": {
+          "ajaxUrl": {
+            "cssSelector": "#ajaxUrl",
+            "elementType": "div"
+          },
+          "ajaxResult": {
+            "cssSelector": "#ajaxResult",
+            "elementType": "pre"
+          },
+          "trackingInfo": {
+            "cssSelector": "#trackingInfo",
+            "elementType": "div"
+          }
+        }
+      },
+      "tabSettings": {
+        "cssSelector": "#tab-settings",
+        "elementType": "section",
+        "children": {
+          "div0": {
+            "cssSelector": "div.settings-card",
+            "elementType": "div",
+            "children": {
+              "exportDataBtn": {
+                "cssSelector": "#exportDataBtn",
+                "elementType": "button"
+              }
+            }
+          },
+          "div1": {
+            "cssSelector": "div.settings-card",
+            "elementType": "div",
+            "children": {
+              "importFileInput": {
+                "cssSelector": "#importFileInput",
+                "elementType": "input[type=\"file\"]"
+              },
+              "importDataBtn": {
+                "cssSelector": "#importDataBtn",
+                "elementType": "button"
+              }
+            }
+          },
+          "div2": {
+            "cssSelector": "div.settings-card.danger-zone",
+            "elementType": "div",
+            "children": {
+              "resetAllDataBtn": {
+                "cssSelector": "#resetAllDataBtn",
+                "elementType": "button"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "footer": {
+    "cssSelector": "footer.footer",
+    "elementType": "footer",
+    "children": {
+      "urlPreview": {
+        "cssSelector": "#urlPreview",
+        "elementType": "textarea"
+      },
+      "div1": {
+        "cssSelector": "div.action-buttons",
+        "elementType": "div",
+        "children": {
+          "copyUrlBtn": {
+            "cssSelector": "#copyUrlBtn",
+            "elementType": "button"
+          },
+          "applyUrlBtn": {
+            "cssSelector": "#applyUrlBtn",
+            "elementType": "button"
+          }
+        }
+      }
+    }
+  }
+}
