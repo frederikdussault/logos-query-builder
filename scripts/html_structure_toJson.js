@@ -160,6 +160,26 @@ async function generateAndSaveHtmlSchema(relativeHtmlPath, relativeJsonPath) {
     }
 }
 
+if (require.main === module) {
+    const [, , inputFile, outputFile] = process.argv;
+
+    if (!inputFile || !outputFile) {
+        console.error('Usage: node ./scripts/html_structure_toJson.js <input-html-path> <output-json-path>');
+        process.exitCode = 1;
+    } else {
+        generateAndSaveHtmlSchema(inputFile, outputFile)
+            .catch((error) => {
+                console.error('Erreur lors de l’exécution du script CLI :', error);
+                process.exitCode = 1;
+            });
+    }
+}
+
 module.exports = {
-    generateAndSaveHtmlSchema
+    generateAndSaveHtmlSchema,
+    buildSchemaFromElement,
+    buildCssSelector,
+    getElementType,
+    generateKeyName,
+    hasRelevantChildren
 };
