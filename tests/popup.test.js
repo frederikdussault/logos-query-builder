@@ -7,6 +7,17 @@
 const fs = require('fs');
 const path = require('path');
 
+// Mock the chrome API for testing
+global.chrome = {
+    storage: {
+        local: {
+            get: jest.fn().mockResolvedValue({}),
+            set: jest.fn().mockResolvedValue(undefined),
+            clear: jest.fn().mockResolvedValue(undefined),
+        },
+    },
+};
+
 describe('Validation de l\'environnement Jest et de popup.html', () => {
     beforeEach(() => {
         // 1. Charger le contenu HTML de popup.html dans JSDOM

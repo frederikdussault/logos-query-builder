@@ -22,6 +22,7 @@ module.exports = [
                 ...globals.browser,
                 ...globals.node,
                 ...globals.jest,
+                chrome: 'readonly',
             },
             ecmaVersion: 'latest',
             sourceType: 'commonjs',
