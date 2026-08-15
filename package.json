@@ -32,7 +32,8 @@
     "audit:ci": "npm dedupe && npm audit --audit-level=high",
     "audit:full": "npm dedupe && npm audit",
     "audit:explain": "npm explain",
-    "audit:json": "npm audit --json"
+    "audit:json": "npm audit --json",
+    "schema:html": "node --trace-warnings ./scripts/html_structure_toJson.js ./src/popup.html ./schemas/html_structure.json"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
