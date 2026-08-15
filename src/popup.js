@@ -291,7 +291,7 @@ const ApiService = {
         const ajaxUrlString = ajaxUrl.toString();
 
         let ajaxFilters = [];
-        let ajaxResponseRaw = '';
+        let ajaxResponseRaw;
 
         try {
             const response = await fetch(ajaxUrlString);
